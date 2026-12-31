@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAGOSH BANDI SARARAH WELFARE FOUNDATION — Management System 2026</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0',
+                            500: '#10b981', 600: '#059669', 700: '#047857',
+                            800: '#065f46', 900: '#064e3b'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .fade-in { animation: fadeIn 0.18s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Dedicated A4 Printable Sheet */
+        #print-area {
+            width: 100%;
+            max-width: 794px;
+            margin: 0 auto;
+            background: #ffffff;
+            color: #0f172a;
+            padding: 28px;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        #print-area table { border-collapse: collapse; width: 100%; }
+        #print-area th, #print-area td { border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 11px; }
+        #print-area th { background: #f1f5f9; font-weight: 700; text-align: left; }
+
+        /* Clean A4 Print / PDF Export */
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-modal-overlay {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            #print-modal-card, #print-sheet-wrapper {
+                position: static !important;
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+            }
+            #print-modal-toolbar, .no-print { display: none !important; }
+            #print-area {
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[150] flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <!-- Main App Shell -->
+    <div id="app-shell" class="min-h-screen flex no-print">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shrink-0">
+                        <i class="fa-solid fa-hand-holding-heart text-lg"></i>
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                        <h1 class="font-extrabold text-[12px] text-white truncate">AAGOSH BANDI SARARAH</h1>
+                        <p class="text-[11px] font-medium text-emerald-400">Welfare Foundation • 2026</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+                <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Main Menu</p>
+                <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Dashboard</span>
+                </button>
+                <button data-tab="members" onclick="switchTab('members')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-users w-5 text-center"></i><span>Members / Donors</span></span>
+                    <span id="nav-members-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-emerald-400">48</span>
+                </button>
+                <button data-tab="contributions" onclick="switchTab('contributions')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-hand-holding-dollar w-5 text-center"></i><span>Contributions Matrix</span>
+                </button>
+                <button data-tab="beneficiaries" onclick="switchTab('beneficiaries')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-people-roof w-5 text-center"></i><span>Mustahaqeen (3-Step)</span></span>
+                    <span id="nav-benef-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-slate-950">14</span>
+                </button>
+                <button data-tab="disbursements" onclick="switchTab('disbursements')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-money-bill-transfer w-5 text-center"></i><span>Disbursements / Imdad</span>
+                </button>
+                <button data-tab="banks" onclick="switchTab('banks')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-building-columns w-5 text-center"></i><span>Bank Accounts & Ledger</span>
+                </button>
+                <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-print w-5 text-center"></i><span>Reports, PDF & Backup</span>
+                </button>
+                <button data-tab="admin" id="nav-admin-btn" onclick="switchTab('admin')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i class="fa-solid fa-user-shield w-5 text-center"></i><span>Admin & User Rights</span>
+                </button>
+            </nav>
+
+            <!-- Active User Bar -->
+            <div class="px-4 py-3 border-t border-slate-800 bg-slate-900/90 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p id="active-user-name" class="text-xs font-bold text-white truncate">Super Admin</p>
+                    <p id="active-user-role" class="text-[10px] text-emerald-400 truncate">ADMIN • Full Rights</p>
+                </div>
+                <button onclick="openLoginModal()" title="Switch User / Logout" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold shrink-0">
+                    <i class="fa-solid fa-right-to-bracket"></i> Switch
+                </button>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/50 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Remaining Balance</span>
+                    <span id="sidebar-balance" class="font-extrabold text-emerald-400">PKR 0</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Excel Sync</span>
+                    <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle text-[7px] mr-1"></i>Foundation.xlsx</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 min-w-0 flex flex-col">
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">Dashboard Overview</h2>
+                        <p class="text-xs text-slate-500 truncate">Bandi Sararah, Tehsil & District Abbottabad — Management System 2026</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openMemberModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i><span class="hidden sm:inline">Add Member</span>
+                    </button>
+                    <button onclick="openBeneficiaryModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-hand-holding-heart"></i><span class="hidden md:inline">Add Mustahaq</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-8 max-w-[1440px] w-full mx-auto space-y-6">
+
+                <!-- 1. DASHBOARD -->
+                <section id="tab-dashboard" class="tab-section fade-in space-y-6">
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Quick Actions — Foundation.xlsx Data Loaded</h3>
+                            <p class="text-xs text-slate-500">Tamam purana demo data clear kar diya gaya hai aur aap ki Excel sheet ka exact data load hai.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openMemberModal()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold"><i class="fa-solid fa-user-plus mr-1"></i>Add Member</button>
+                            <button onclick="switchTab('contributions')" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold"><i class="fa-solid fa-table mr-1"></i>Contributions</button>
+                            <button onclick="switchTab('beneficiaries')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold"><i class="fa-solid fa-user-check mr-1"></i>3-Step Approvals</button>
+                            <button onclick="openPrintFinancialSummary()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Print Summary PDF</button>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500">Total Contributions</p>
+                            <p id="kpi-contributions" class="text-xl font-extrabold text-emerald-700 mt-1.5">PKR 0</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Sadqa + Winter + Monthly</p>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500">Total Disbursements</p>
+                            <p id="kpi-disbursements" class="text-xl font-extrabold text-rose-600 mt-1.5">PKR 0</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Imdad & Medical Aid</p>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500">Remaining Balance</p>
+                            <p id="kpi-balance" class="text-xl font-extrabold text-blue-700 mt-1.5">PKR 0</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Available foundation fund</p>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500">Active Members</p>
+                            <p id="kpi-members" class="text-xl font-extrabold text-slate-900 mt-1.5">0</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Unique Member IDs</p>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500">Beneficiaries</p>
+                            <p id="kpi-beneficiaries" class="text-xl font-extrabold text-amber-600 mt-1.5">0</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Unique Mustahaq IDs</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                            <h4 class="font-bold text-slate-900">Contributions vs Disbursements (2026)</h4>
+                            <p class="text-xs text-slate-500 mb-4">Total yearly inflow compared with aid disbursed (PKR)</p>
+                            <div class="h-72 relative"><canvas id="cashflowChart"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                            <h4 class="font-bold text-slate-900">Contributions Breakdown</h4>
+                            <p class="text-xs text-slate-500 mb-4">Sadqa vs Help Winter vs Monthly (Aug–Dec 26)</p>
+                            <div class="h-72 relative"><canvas id="fundChart"></canvas></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. MEMBERS / DONORS -->
+                <section id="tab-members" class="tab-section hidden fade-in space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Members / Donors (<span id="members-count-title">48</span> Active)</h3>
+                            <p class="text-xs text-slate-500">Auto-generated Unique Member IDs, full details, Edit, Delete & Printable A4 Donor Receipt</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportCSV('members')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i class="fa-solid fa-file-csv text-emerald-600 mr-1"></i>CSV</button>
+                            <button onclick="openMemberModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Add Member</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/70">
+                            <input type="text" id="member-search" oninput="renderMembers()" placeholder="Search member ID, name, phone, area..." class="w-full sm:max-w-md px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3">Member ID</th>
+                                        <th class="px-4 py-3">Member Name</th>
+                                        <th class="px-4 py-3">Phone</th>
+                                        <th class="px-4 py-3">Area / Location</th>
+                                        <th class="px-4 py-3 text-right">Yearly Total</th>
+                                        <th class="px-4 py-3 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="members-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. CONTRIBUTIONS MATRIX -->
+                <section id="tab-contributions" class="tab-section hidden fade-in space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Contributions Matrix (2026)</h3>
+                            <p class="text-xs text-slate-500">Sadqa, Help Winter, Zakkat, Fitrana & Monthly (Aug–Dec 26) — Total: <b class="text-emerald-700" id="contrib-subtitle-total">PKR 0</b></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportCSV('contributions')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i class="fa-solid fa-file-csv text-emerald-600 mr-1"></i>Matrix CSV</button>
+                            <button onclick="exportCSV('contrib_receipts')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i class="fa-solid fa-receipt text-emerald-600 mr-1"></i>Receipts CSV</button>
+                            <button onclick="openContributionModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Record Contribution / Edit</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/70">
+                            <input type="text" id="contrib-search" oninput="renderContributions()" placeholder="Search member ID, name, area..." class="w-full sm:max-w-md px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-3 py-3">ID</th>
+                                        <th class="px-3 py-3">Name</th>
+                                        <th class="px-3 py-3 text-right">Sadqa</th>
+                                        <th class="px-3 py-3 text-right">Winter</th>
+                                        <th class="px-3 py-3 text-right">Zakkat</th>
+                                        <th class="px-3 py-3 text-right">Fitrana</th>
+                                        <th class="px-3 py-3 text-right">Aug-26</th>
+                                        <th class="px-3 py-3 text-right">Sep-26</th>
+                                        <th class="px-3 py-3 text-right">Oct-26</th>
+                                        <th class="px-3 py-3 text-right">Nov-26</th>
+                                        <th class="px-3 py-3 text-right">Dec-26</th>
+                                        <th class="px-3 py-3 text-right text-emerald-700">Total</th>
+                                        <th class="px-3 py-3 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contributions-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Contribution Receipts & Bank/Cash History -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-receipt text-emerald-600 mr-1.5"></i>Contribution Receipts History (Auto Unique Receipt # • Bank / Cash Linked)</h4>
+                                <p class="text-[11px] text-slate-500">Nayi contribution record karte waqt Cash ya Bank Account select karein — Bank Ledger auto update hoga.</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3">Receipt #</th>
+                                        <th class="px-4 py-3">Date</th>
+                                        <th class="px-4 py-3">Donor (ID / Name)</th>
+                                        <th class="px-4 py-3">Category / Month</th>
+                                        <th class="px-4 py-3">Mode / Bank Account</th>
+                                        <th class="px-4 py-3 text-right">Amount</th>
+                                        <th class="px-4 py-3 text-center">PDF</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contrib-receipts-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. MUSTAHAQEEN / BENEFICIARIES (3-PERSON APPROVAL) -->
+                <section id="tab-beneficiaries" class="tab-section hidden fade-in space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Mustahaqeen / Beneficiaries (3-Step Approval)</h3>
+                            <p class="text-xs text-slate-500">Complete Registration Form (CNIC, Family, Address, Bank/EasyPaisa) with <b>Printable A4 PDF Form</b> (Prepared By, 3 Approvers Sign & Stamp).</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="exportCSV('beneficiaries')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i class="fa-solid fa-file-csv text-emerald-600 mr-1"></i>CSV</button>
+                            <button onclick="openBeneficiaryModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Add Mustahaq</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="benef-search" oninput="renderBeneficiaries()" placeholder="Search ID, name, CNIC, phone, remarks..." class="px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                            <select id="benef-cat-filter" onchange="renderBeneficiaries()" class="px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                                <option value="">All Categories</option>
+                                <option>Widow</option>
+                                <option>General Aid</option>
+                                <option>Medical Assistance</option>
+                                <option>jobless</option>
+                                <option>Orphan</option>
+                                <option>Disabled / Elderly</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3">Mustahaq ID</th>
+                                        <th class="px-4 py-3">Name & CNIC</th>
+                                        <th class="px-4 py-3">Category / Phone</th>
+                                        <th class="px-4 py-3 text-right">Monthly Pay</th>
+                                        <th class="px-4 py-3">3-Person Approval (Toggle)</th>
+                                        <th class="px-4 py-3 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="beneficiaries-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. DISBURSEMENTS / IMDAD -->
+                <section id="tab-disbursements" class="tab-section hidden fade-in space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Disbursements / Imdad (Full Monthly Slips & History)</h3>
+                            <p class="text-xs text-slate-500">Aug–Dec 2026 payments — Total 2026: <b class="text-rose-600" id="disb-subtitle-total">PKR 0</b>. Har month ki alag slip aur puri history dekhein aur PDF print karein.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportCSV('disbursements')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i class="fa-solid fa-file-csv text-emerald-600 mr-1"></i>CSV</button>
+                            <button onclick="openDisbursementModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Add Disbursement</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/70">
+                            <input type="text" id="disb-search" oninput="renderDisbursements()" placeholder="Search ID, Mustahaq ID, beneficiary name, type, remarks..." class="w-full sm:max-w-md px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-3 py-3">Disb ID</th>
+                                        <th class="px-3 py-3">Mustahaq ID</th>
+                                        <th class="px-3 py-3">Beneficiary</th>
+                                        <th class="px-3 py-3">Type / Remarks</th>
+                                        <th class="px-3 py-3 text-right">Aug-26</th>
+                                        <th class="px-3 py-3 text-right">Sep-26</th>
+                                        <th class="px-3 py-3 text-right">Oct-26</th>
+                                        <th class="px-3 py-3 text-right">Nov-26</th>
+                                        <th class="px-3 py-3 text-right">Dec-26</th>
+                                        <th class="px-3 py-3 text-right text-rose-700">Total 2026</th>
+                                        <th class="px-3 py-3 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="disbursements-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. BANK ACCOUNTS & LEDGER -->
+                <section id="tab-banks" class="tab-section hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Bank Accounts & Ledger</h3>
+                            <p class="text-xs text-slate-500">Naye bank accounts mukammal detail (IBAN, Branch, Branch Code, Account Title, Type, Opening Balance) ke sath add aur edit karein.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openBankModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>Add Bank Account</button>
+                            <button onclick="openBankEntryModal('deposit')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"><i class="fa-solid fa-arrow-down mr-1"></i>Deposit</button>
+                            <button onclick="openBankEntryModal('withdrawal')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold"><i class="fa-solid fa-arrow-up mr-1"></i>Withdraw</button>
+                            <button onclick="openPrintLedger()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Print Ledger PDF</button>
+                        </div>
+                    </div>
+                    <div id="bank-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap gap-3 justify-between">
+                            <div class="flex flex-wrap gap-2 flex-1">
+                                <input type="text" id="ledger-search" oninput="renderLedger()" placeholder="Search ref, description..." class="w-full sm:max-w-xs px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
+                                <select id="ledger-bank-filter" onchange="renderLedger()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"></select>
+                            </div>
+                            <button onclick="exportCSV('ledger')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700"><i class="fa-solid fa-file-csv text-emerald-600 mr-1"></i>CSV</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3">Date</th>
+                                        <th class="px-4 py-3">Ref / Receipt #</th>
+                                        <th class="px-4 py-3">Account</th>
+                                        <th class="px-4 py-3">Description</th>
+                                        <th class="px-4 py-3 text-right text-rose-700">Debit</th>
+                                        <th class="px-4 py-3 text-right text-emerald-700">Credit</th>
+                                        <th class="px-4 py-3 text-right">Running Bal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledger-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. REPORTS, PDF & BACKUP -->
+                <section id="tab-reports" class="tab-section hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Reports, PDF Printing & Backup</h3>
+                            <p class="text-xs text-slate-500">Crisp A4 PDF print formatting, fixed UTF-8 CSV exports, JSON Backup/Restore & Reset to Foundation.xlsx</p>
+                        </div>
+                        <button onclick="openPrintFinancialSummary()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-1.5"></i>Print Financial Summary (A4 PDF)</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+                            <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-receipt text-emerald-600 mr-1.5"></i>Member Receipt PDF</h4>
+                            <select id="pdf-member-select" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"></select>
+                            <button onclick="const id=document.getElementById('pdf-member-select').value; if(id) openPrintMemberReceipt(id);" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Open Receipt PDF</button>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+                            <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-file-contract text-blue-600 mr-1.5"></i>Mustahaq Form PDF</h4>
+                            <select id="pdf-benef-select" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"></select>
+                            <button onclick="const id=document.getElementById('pdf-benef-select').value; if(id) openPrintBeneficiaryForm(id);" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Open Registration Form</button>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+                            <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-file-signature text-amber-600 mr-1.5"></i>Aid Voucher PDF</h4>
+                            <select id="pdf-disb-select" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white"></select>
+                            <button onclick="const id=document.getElementById('pdf-disb-select').value; if(id) openPrintAidVoucher(id);" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">Open Voucher PDF</button>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                            <h4 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-database text-slate-700 mr-1.5"></i>Backup / Reset Data</h4>
+                            <button onclick="backupJSON()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1"></i>Download JSON Backup</button>
+                            <label class="block w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold text-center cursor-pointer">
+                                <i class="fa-solid fa-upload mr-1"></i>Restore JSON Backup
+                                <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden">
+                            </label>
+                            <button onclick="askConfirm('Reset all data back to the exact Foundation.xlsx sheet?', resetToExcelData)" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Clear All / Reset to Excel Data</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. ADMIN & USER RIGHTS MANAGEMENT -->
+                <section id="tab-admin" class="tab-section hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Admin & User Rights Management</h3>
+                            <p class="text-xs text-slate-500">Super Admin nayi User IDs bana sakta hai aur har user ke rights (Add, Edit, Delete, Approve, Banks, Reports, Admin) assign kar sakta hai.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openLoginModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold"><i class="fa-solid fa-right-to-bracket mr-1"></i>Switch Active User</button>
+                            <button onclick="openUserModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i class="fa-solid fa-user-plus mr-1"></i>Create New User ID</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3">User ID</th>
+                                        <th class="px-4 py-3">Full Name</th>
+                                        <th class="px-4 py-3">Role</th>
+                                        <th class="px-4 py-3">Assigned Rights</th>
+                                        <th class="px-4 py-3">Status</th>
+                                        <th class="px-4 py-3 text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-900/55 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 id="modal-title" class="text-base font-extrabold text-slate-900">Modal</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal-overlay" class="fixed inset-0 z-[130] bg-slate-900/60 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-5 fade-in">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div>
+                    <h4 class="font-extrabold text-slate-900">Confirm Action</h4>
+                    <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1"></p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfirm()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+                <button id="confirm-modal-yes" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- A4 Print / PDF Preview Modal -->
+    <div id="print-modal-overlay" class="fixed inset-0 z-[110] bg-slate-900/75 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div id="print-modal-card" class="bg-slate-100 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
+            <div id="print-modal-toolbar" class="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 id="print-modal-title" class="text-sm font-extrabold text-slate-900">A4 Print / PDF Preview</h3>
+                    <p class="text-[11px] text-slate-500">Click <b>Print / Save PDF</b> → Choose <b>Save as PDF</b> for a crisp A4 sheet.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"><i class="fa-solid fa-print mr-1.5"></i>Print / Save PDF</button>
+                    <button onclick="closePrintModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="print-sheet-wrapper" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-200/70">
+                <div id="print-area" class="shadow-lg rounded-lg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'aagosh_2026_v3';
+        let cashflowChart = null;
+        let fundChart = null;
+        let pendingConfirmFn = null;
+
+        // ==================== EXACT FOUNDATION.XLSX DATA ====================
+        const EXCEL_DATA = {
+            settings: {
+                name: 'AAGOSH BANDI SARARAH WELFARE FOUNDATION',
+                address: 'Bandi Sararah, Tehsil & District Abbottabad',
+                phone: '+92 321 5020349',
+                approvers: ['Approver 1 (President)', 'Approver 2 (General Sec.)', 'Approver 3 (Finance Sec.)']
+            },
+            counters: {
+                member: 10049,
+                beneficiary: 15,
+                receipt: 1001,
+                disbursement: 17,
+                voucher: 2001
+            },
+            users: [
+                {
+                    id: 'ADMIN',
+                    name: 'Super Admin',
+                    pin: '1234',
+                    role: 'Super Admin',
+                    status: 'Active',
+                    rights: { add: true, edit: true, delete: true, approve: true, banks: true, reports: true, admin: true }
+                },
+                {
+                    id: 'FINANCE',
+                    name: 'Finance Secretary',
+                    pin: '2222',
+                    role: 'Finance Officer',
+                    status: 'Active',
+                    rights: { add: true, edit: true, delete: false, approve: true, banks: true, reports: true, admin: false }
+                }
+            ],
+            activeUserId: 'ADMIN',
+            banks: [
+                { id: 'b1', bankName: 'Main Foundation Account', title: 'AAGOSH BANDI SARARAH', accNo: 'ABSWF-MAIN-2026', iban: '', branch: 'Abbottabad', branchCode: '', accountType: 'Current', openingBalance: 0 }
+            ],
+            members: [
+                { id: '10001', name: 'Arif Zaman', phone: '03215020349', area: 'Kholiya', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10002', name: 'Altaf Zaman', phone: '03222079199', area: 'kholiya / Karachi', joinDate: '2026-10-05', status: 'Active' },
+                { id: '10003', name: 'Muhammad Sabir', phone: '03135385050', area: 'Sehri', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10004', name: 'Mr Sakandar Reference M.Shabbir Malasia', phone: '', area: 'Lahore', joinDate: '2026-08-19', status: 'Active' },
+                { id: '10005', name: 'Mr. Sohail Agha (UK) Reffernce M.Shabbir Malaysia', phone: '', area: 'UK', joinDate: '2026-08-23', status: 'Active' },
+                { id: '10006', name: 'Muhammad Saeed Qureshi', phone: '3245019817', area: 'Rawat', joinDate: '2026-05-19', status: 'Active' },
+                { id: '10007', name: 'Anjum Altaf', phone: '03105366649', area: 'Darbeyali', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10008', name: 'Arif Mehmood', phone: '03219009129', area: 'Darbeyali', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10009', name: 'Abdur Rasheed', phone: '03145237706', area: 'Darbeyali / Tand', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10010', name: 'Ehsan Khalil', phone: '03135969550', area: 'Sehri', joinDate: '2026-05-22', status: 'Active' },
+                { id: '10011', name: 'Faisal Ashraf', phone: '971543745590', area: 'Kohaya', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10012', name: 'Khalil ur Rehman', phone: '03115040691', area: 'Sehri', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10013', name: 'Khurram Altaf', phone: '03135835739', area: 'Darbeyali', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10014', name: 'Ms. Misbah Zaman', phone: '03091483629', area: 'kholiya / Karachi', joinDate: '2026-05-24', status: 'Active' },
+                { id: '10015', name: 'Muhammad Aftab', phone: '03116162023', area: 'Tarerry', joinDate: '2026-11-05', status: 'Active' },
+                { id: '10016', name: 'Muhammad Ashraf', phone: '971502231768', area: 'Kholiya / Dubai', joinDate: '2026-05-16', status: 'Active' },
+                { id: '10017', name: 'Muhammad Ilyas', phone: '+966 56 459 9253', area: 'Darbeyali', joinDate: '2026-09-06', status: 'Active' },
+                { id: '10018', name: 'Muhammad Jamil', phone: '03468711400', area: 'Sehri', joinDate: '2026-10-05', status: 'Active' },
+                { id: '10019', name: 'Muhammad Khursheed', phone: '971558024488', area: 'Kholiya / Dubai', joinDate: '2026-11-05', status: 'Active' },
+                { id: '10020', name: 'Muhammad Naveed', phone: '03455617546', area: 'Sehri', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10021', name: 'Muhammad Sajid', phone: '03134558600', area: 'Sehri', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10022', name: 'MUHAMMAD SARFARAZ', phone: '96891790744', area: 'Tarerry / OMAN', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10023', name: 'Muhammad Shabbir', phone: '+491525 2333740', area: 'Tarerry / Malaysia', joinDate: '2026-05-24', status: 'Active' },
+                { id: '10024', name: 'Muhammad Wajid', phone: '03455516393', area: 'Darbeyali / Kokanikalsi', joinDate: '2026-11-05', status: 'Active' },
+                { id: '10025', name: 'ABDUL RAZZAQ', phone: '96895429098', area: 'Tarerry / OMAN', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10026', name: 'MUHAMMAD ZULFIQAR', phone: '96891743670', area: 'Tarerry / OMAN', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10027', name: 'Najam Altaf', phone: '03213257787', area: 'Darbeyali', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10028', name: 'Wajid Zaman', phone: '03102859559', area: 'Kholiya', joinDate: '2026-09-05', status: 'Active' },
+                { id: '10029', name: 'Waqas Nazeer', phone: '03154361578', area: 'Tarerry', joinDate: '2026-10-05', status: 'Active' },
+                { id: '10030', name: 'Gul Zaman', phone: '3302548312', area: 'kholiya', joinDate: '2026-05-22', status: 'Active' },
+                { id: '10031', name: 'Chaudhary Sohail', phone: '3364723703', area: 'Islamabad', joinDate: '2026-06-17', status: 'Active' },
+                { id: '10032', name: 'XYZ', phone: '', area: '', joinDate: '2026-06-05', status: 'Active' },
+                { id: '10033', name: 'Mamoon Rasheed', phone: '3175442471', area: 'Darbeyali', joinDate: '2026-05-24', status: 'Active' },
+                { id: '10034', name: 'Mrs Najam Altaf', phone: '3065246105', area: 'Rawalpindi', joinDate: '2026-05-22', status: 'Active' },
+                { id: '10035', name: 'Haroon Rasheed', phone: '3175442471', area: 'Darbeyali', joinDate: '2026-05-22', status: 'Active' },
+                { id: '10036', name: 'Mrs Khurram Altaf', phone: '3135835739', area: 'Rawalpindi', joinDate: '2026-05-22', status: 'Active' },
+                { id: '10037', name: 'Mrs Saddique', phone: '-', area: 'Darbeyali', joinDate: '2026-05-19', status: 'Active' },
+                { id: '10038', name: 'Saiqah Altaf', phone: '3005214532', area: 'Darbeyali', joinDate: '2026-05-17', status: 'Active' },
+                { id: '10039', name: 'Umar Ashraf', phone: '', area: 'Kholiya', joinDate: '', status: 'Active' },
+                { id: '10040', name: 'Muhammad Riaz Qureshi', phone: '3125326327', area: 'Kalas', joinDate: '', status: 'Active' },
+                { id: '10041', name: 'ABC ( Refference Altaf Karachi)', phone: '', area: 'Karachi', joinDate: '', status: 'Active' },
+                { id: '10042', name: 'Muhammad Saddique', phone: '', area: 'Darbeyali /Nalla', joinDate: '', status: 'Active' },
+                { id: '10043', name: 'Muhammad Qasim Sadiq', phone: '', area: 'Darbeyali', joinDate: '', status: 'Active' },
+                { id: '10044', name: 'Altaf Hussain', phone: '0321-5214532', area: 'Darbeyali', joinDate: '', status: 'Active' },
+                { id: '10045', name: 'Waheed Qureshi', phone: '', area: 'Kalas', joinDate: '', status: 'Active' },
+                { id: '10046', name: 'Muhammad Hassan', phone: '0324-4431896', area: 'Kholiya', joinDate: '', status: 'Active' },
+                { id: '10047', name: 'Muhammad Rasheed', phone: '0316-0606084', area: 'Kalas', joinDate: '', status: 'Active' },
+                { id: '10048', name: 'Muhammad Usman', phone: '', area: 'Tarerry / Dubai', joinDate: '', status: 'Active' }
+            ],
+            contributions: [
+                { memberId: '10001', name: 'Arif Zaman', area: 'Kholiya', sadqa: 109500, helpWinter: 20000, zakkat: 0, fitrana: 0, aug: 0, sep: 5000, oct: 5000, nov: 4000, dec: 4000 },
+                { memberId: '10002', name: 'Altaf Zaman', area: 'kholiya / Karachi', sadqa: 14000, helpWinter: 6000, zakkat: 0, fitrana: 0, aug: 0, sep: 7500, oct: 6500, nov: 5500, dec: 5500 },
+                { memberId: '10003', name: 'Muhammad Sabir', area: 'Sehri', sadqa: 1500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10004', name: 'Mr Sakandar Reference M.Shabbir Malasia', area: 'Lahore', sadqa: 5000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10005', name: 'Mr. Sohail Agha (UK) Reffernce M.Shabbir Malaysia', area: 'UK', sadqa: 100000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10006', name: 'Muhammad Saeed Qureshi', area: 'Rawat', sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 5000, oct: 5000, nov: 4500, dec: 4000 },
+                { memberId: '10007', name: 'Anjum Altaf', area: 'Darbeyali', sadqa: 20000, helpWinter: 5000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10008', name: 'Arif Mehmood', area: 'Darbeyali', sadqa: 13000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10009', name: 'Abdur Rasheed', area: 'Darbeyali / Tand', sadqa: 1000, helpWinter: 4000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10010', name: 'Ehsan Khalil', area: 'Sehri', sadqa: 500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10011', name: 'Faisal Ashraf', area: 'Kohaya', sadqa: 500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10012', name: 'Khalil ur Rehman', area: 'Sehri', sadqa: 2500, helpWinter: 2000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10013', name: 'Khurram Altaf', area: 'Darbeyali', sadqa: 1500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10014', name: 'Ms. Misbah Zaman', area: 'kholiya / Karachi', sadqa: 20500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10015', name: 'Muhammad Aftab', area: 'Tarerry', sadqa: 500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10016', name: 'Muhammad Ashraf', area: 'Kholiya / Dubai', sadqa: 54500, helpWinter: 10000, zakkat: 0, fitrana: 0, aug: 0, sep: 10000, oct: 10000, nov: 10000, dec: 10000 },
+                { memberId: '10017', name: 'Muhammad Ilyas', area: 'Darbeyali', sadqa: 42000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10018', name: 'Muhammad Jamil', area: 'Sehri', sadqa: 500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10019', name: 'Muhammad Khursheed', area: 'Kholiya / Dubai', sadqa: 31000, helpWinter: 50000, zakkat: 0, fitrana: 0, aug: 0, sep: 7000, oct: 7000, nov: 7000, dec: 7000 },
+                { memberId: '10020', name: 'Muhammad Naveed', area: 'Sehri', sadqa: 500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10021', name: 'Muhammad Sajid', area: 'Sehri', sadqa: 10500, helpWinter: 3000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10022', name: 'MUHAMMAD SARFARAZ', area: 'Tarerry / OMAN', sadqa: 43500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 4500, oct: 4500, nov: 4510, dec: 4500 },
+                { memberId: '10023', name: 'Muhammad Shabbir', area: 'Tarerry / Malaysia', sadqa: 164500, helpWinter: 60000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10024', name: 'Muhammad Wajid', area: 'Darbeyali / Kokanikalsi', sadqa: 8500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10025', name: 'ABDUL RAZZAQ', area: 'Tarerry / OMAN', sadqa: 28500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 4500, oct: 4500, nov: 4500, dec: 4500 },
+                { memberId: '10026', name: 'MUHAMMAD ZULFIQAR', area: 'Tarerry / OMAN', sadqa: 28500, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 4500, oct: 4500, nov: 4500, dec: 4500 },
+                { memberId: '10027', name: 'Najam Altaf', area: 'Darbeyali', sadqa: 11500, helpWinter: 1000, zakkat: 0, fitrana: 0, aug: 0, sep: 5000, oct: 3000, nov: 3000, dec: 3000 },
+                { memberId: '10028', name: 'Wajid Zaman', area: 'Kholiya', sadqa: 2000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10029', name: 'Waqas Nazeer', area: 'Tarerry', sadqa: 3000, helpWinter: 1500, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10030', name: 'Gul Zaman', area: 'kholiya', sadqa: 3000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 1000, nov: 1000, dec: 1000 },
+                { memberId: '10031', name: 'Chaudhary Sohail', area: 'Islamabad', sadqa: 2000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10032', name: 'XYZ', area: '', sadqa: 9000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10033', name: 'Mamoon Rasheed', area: 'Darbeyali', sadqa: 2000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10034', name: 'Mrs Najam Altaf', area: 'Rawalpindi', sadqa: 10000, helpWinter: 1000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10035', name: 'Haroon Rasheed', area: 'Darbeyali', sadqa: 2000, helpWinter: 1000, zakkat: 0, fitrana: 0, aug: 1000, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10036', name: 'Mrs Khurram Altaf', area: 'Rawalpindi', sadqa: 10000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10037', name: 'Mrs Saddique', area: 'Darbeyali', sadqa: 10000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10038', name: 'Saiqah Altaf', area: 'Darbeyali', sadqa: 20000, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10039', name: 'Umar Ashraf', area: 'Kholiya', sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 4500, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10040', name: 'Muhammad Riaz Qureshi', area: 'Kalas', sadqa: 0, helpWinter: 2000, zakkat: 0, fitrana: 0, aug: 0, sep: 2000, oct: 0, nov: 0, dec: 2000 },
+                { memberId: '10041', name: 'ABC ( Refference Altaf Karachi)', area: 'Karachi', sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 15000, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10042', name: 'Muhammad Saddique', area: 'Darbeyali /Nalla', sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 3000, oct: 25000, nov: 0, dec: 0 },
+                { memberId: '10043', name: 'Muhammad Qasim Sadiq', area: 'Darbeyali', sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 5000, oct: 2000, nov: 0, dec: 0 },
+                { memberId: '10044', name: 'Altaf Hussain', area: 'Darbeyali', sadqa: 0, helpWinter: 10000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 5000, nov: 5000, dec: 0 },
+                { memberId: '10045', name: 'Waheed Qureshi', area: 'Kalas', sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 21000, nov: 0, dec: 0 },
+                { memberId: '10046', name: 'Muhammad Hassan', area: 'Kholiya', sadqa: 0, helpWinter: 500, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 },
+                { memberId: '10047', name: 'Muhammad Rasheed', area: 'Kalas', sadqa: 0, helpWinter: 1000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 1000 },
+                { memberId: '10048', name: 'Muhammad Usman', area: 'Tarerry / Dubai', sadqa: 0, helpWinter: 10000, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 }
+            ],
+            contribReceipts: [],
+            beneficiaries: [
+                { id: 'B001', name: 'Parveen Jan / Muhammad Jan', fatherHusband: 'Muhammad Jan', cnic: '13101-0876128-6', phone: '3115840157', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 5000, familySize: '', incomeSource: '', address: 'Muhallah Khal Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Khal Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B002', name: 'Faqeerni Jaan / Haider Khan', fatherHusband: 'Haider Khan', cnic: '13101-0797349-8', phone: '3000000000', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 5000, familySize: '', incomeSource: '', address: 'Muhallah Sehri Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Sehri Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B003', name: 'Akhter Bibi / Muhammad Aslam', fatherHusband: 'Muhammad Aslam', cnic: '13101-9314902-4', phone: '3109426089', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 10000, familySize: '', incomeSource: '', address: 'Muhallah Tareeri Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Tareeri Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B004', name: 'Meer Jaan / Noor Ahmed', fatherHusband: 'Noor Ahmed', cnic: '13101-6277832-0', phone: '3111330500', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 5000, familySize: '', incomeSource: '', address: 'Muhallah Kalsora Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Kalsora Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B005', name: 'Zeenat Bibi / Muhammad Rafique', fatherHusband: 'Muhammad Rafique', cnic: '13101-0844691-2', phone: '3170157189', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'General Aid', monthlyPayment: 5000, familySize: '', incomeSource: '', address: 'Muhallah Palani Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Palani Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B006', name: 'Muhammad Afsar / Abdullah', fatherHusband: 'Abdullah', cnic: '13101-0819088-1', phone: '', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 5000, familySize: '', incomeSource: '', address: 'Muhallah Tareeri Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Tareeri Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B007', name: 'Sajida Bibi / Muhammad Mushtaq', fatherHusband: 'Muhammad Mushtaq', cnic: '13101-9528064-2', phone: '3170157189', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 10000, familySize: '2 son 1 daughter', incomeSource: '', address: 'Muhallah Palani Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Palani Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B008', name: 'Nazish Naveed / Muhammad Naveed', fatherHusband: 'Muhammad Naveed', cnic: '13101-1550516-6', phone: '3701966599', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 10000, familySize: '2 son 1 daughter', incomeSource: '', address: 'Muhallah Hassan na Doga Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Hassan na Doga Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B009', name: 'Muhammad Nazir / Dullah', fatherHusband: 'Dullah', cnic: '13101-0847771-5', phone: '3215885389', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'General Aid', monthlyPayment: 5000, familySize: '', incomeSource: '', address: 'Muhallah Kals Village Bandi Sarara Tehsil and District Abbottabad', remarks: 'Muhallah Kals Village Bandi Sarara Tehsil and District Abbottabad', approvals: [true, true, true] },
+                { id: 'B010', name: 'Muhammad Akbar / Abdullah', fatherHusband: 'Abdullah', cnic: '13101-7510478-7', phone: '', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'General Aid', monthlyPayment: 10000, familySize: '', incomeSource: '', address: '', remarks: '', approvals: [true, true, false] },
+                { id: 'B011', name: 'Ali Khan / Bostan', fatherHusband: 'Bostan', cnic: '13101-0997733-5', phone: '', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'General Aid', monthlyPayment: 5000, familySize: '', incomeSource: '', address: '', remarks: '', approvals: [true, true, false] },
+                { id: 'B012', name: 'Muhammad Miskeen / Anayat Ullah', fatherHusband: 'Anayat Ullah', cnic: '13101-7619655-7', phone: '3125511691', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'jobless', monthlyPayment: 10000, familySize: '3 son 1 daughter and 1 brother', incomeSource: '', address: '', remarks: '', approvals: [true, false, false] },
+                { id: 'B013', name: 'Muhammad Miskeen /Haider Khan', fatherHusband: 'Haider Khan', cnic: '13101-9574706-5', phone: '', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'General Aid', monthlyPayment: 10000, familySize: '', incomeSource: '', address: '', remarks: '', approvals: [true, false, false] },
+                { id: 'B014', name: 'Waheed Qureshi', fatherHusband: '', cnic: '', phone: '', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Medical Assistance', monthlyPayment: 20000, familySize: '', incomeSource: '', address: 'Mohallah Kalas', remarks: 'Mohallah Kalas', approvals: [true, true, true] }
+            ],
+            disbursements: [
+                { id: 'D001', benefId: 'B001', name: 'Parveen Jan / Muhammad Jan', aug: 5000, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: 'Mohalla Khal' },
+                { id: 'D002', benefId: 'B002', name: 'Faqeerni Jaan / Haider Khan', aug: 5000, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: 'Mohalla Sehri' },
+                { id: 'D003', benefId: 'B003', name: 'Akhter Bibi / Muhammad Aslam', aug: 10000, sep: 10000, oct: 10000, nov: 10000, dec: 10000, type: 'Monthly Imdad', remarks: 'Mohalla Tarrery' },
+                { id: 'D004', benefId: 'B004', name: 'Meer Jaan / Noor Ahmed', aug: 5000, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: 'Mohalla Kalsora' },
+                { id: 'D005', benefId: 'B005', name: 'Zeenat Bibi / Muhammad Rafique', aug: 5000, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: 'Mohalla Palani' },
+                { id: 'D006', benefId: 'B006', name: 'Muhammad Afsar / Abdullah', aug: 5000, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: 'Mohalla Tarrery' },
+                { id: 'D007', benefId: 'B007', name: 'Sajida Bibi / Muhammad Mushtaq', aug: 10000, sep: 10000, oct: 10000, nov: 10000, dec: 10000, type: 'Monthly Imdad', remarks: 'Mohalla Palani' },
+                { id: 'D008', benefId: 'B008', name: 'Nazish Naveed / Muhammad Naveed', aug: 10000, sep: 10000, oct: 10000, nov: 10000, dec: 10000, type: 'Monthly Imdad', remarks: 'Muhalla Hassan na Doga' },
+                { id: 'D009', benefId: 'B009', name: 'Muhammad Nazir / Dullah', aug: 5000, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: 'Mohalla Kals' },
+                { id: 'D010', benefId: 'B010', name: 'Muhammad Akbar / Abdullah', aug: 0, sep: 10000, oct: 10000, nov: 10000, dec: 10000, type: 'Monthly Imdad', remarks: '' },
+                { id: 'D011', benefId: 'B011', name: 'Ali Khan / Bostan', aug: 0, sep: 5000, oct: 5000, nov: 5000, dec: 5000, type: 'Monthly Imdad', remarks: '' },
+                { id: 'D012', benefId: 'B012', name: 'Muhammad Miskeen / Anayat Ullah', aug: 0, sep: 10000, oct: 10000, nov: 10000, dec: 10000, type: 'Monthly Imdad', remarks: '' },
+                { id: 'D013', benefId: 'B013', name: 'Muhammad Miskeen /Haider Khan', aug: 0, sep: 10000, oct: 10000, nov: 10000, dec: 10000, type: 'Monthly Imdad', remarks: '' },
+                { id: 'D014', benefId: 'B014', name: 'Waheed Qureshi', aug: 0, sep: 20000, oct: 0, nov: 0, dec: 0, type: 'Medical Assistance', remarks: 'Wife Hospital admit 20K for medical assistance' },
+                { id: 'D015', benefId: 'B015', name: 'Zeenat Bibi / Muhammad Rafique', aug: 0, sep: 0, oct: 20000, nov: 0, dec: 0, type: 'Medical Assistance', remarks: 'Hospital Medical Assistance' },
+                { id: 'D016', benefId: 'B016', name: 'Zeenat Bibi / Muhammad Rafique', aug: 0, sep: 0, oct: 20000, nov: 0, dec: 0, type: 'Medical Assistance', remarks: 'Hospital Medical Test' }
+            ],
+            ledger: [
+                { id: 'l1', date: '2026-12-20', refNo: 'XLSX-IN-2026', bankId: 'b1', description: 'Total Contributions (Foundation.xlsx — 48 Members)', debit: 0, credit: 1267010 },
+                { id: 'l2', date: '2026-12-28', refNo: 'XLSX-OUT-2026', bankId: 'b1', description: 'Total Disbursements / Imdad (D001–D016)', debit: 500000, credit: 0 }
+            ]
+        };
+
+        let db = loadDB();
+
+        function ensureDBSchema(data) {
+            if (!data.counters) data.counters = { member: 10049, beneficiary: 15, receipt: 1001, disbursement: 17, voucher: 2001 };
+            if (!Array.isArray(data.users) || !data.users.length) data.users = JSON.parse(JSON.stringify(EXCEL_DATA.users));
+            if (!data.activeUserId) data.activeUserId = data.users[0].id;
+            if (!Array.isArray(data.contribReceipts)) data.contribReceipts = [];
+            return data;
+        }
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return ensureDBSchema(JSON.parse(raw));
+            } catch (e) { console.error(e); }
+            return ensureDBSchema(JSON.parse(JSON.stringify(EXCEL_DATA)));
+        }
+        function saveDB() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            refreshUI();
+        }
+        function resetToExcelData() {
+            db = ensureDBSchema(JSON.parse(JSON.stringify(EXCEL_DATA)));
+            saveDB();
+            showToast('Data reset to exact Foundation.xlsx records.');
+        }
+
+        // ==================== AUTO UNIQUE ID GENERATORS ====================
+        function nextMemberId() {
+            let max = 10000;
+            db.members.forEach(m => { const n = parseInt(m.id, 10); if (!isNaN(n) && n > max) max = n; });
+            const next = Math.max(max + 1, db.counters.member || 10049);
+            db.counters.member = next + 1;
+            return String(next);
+        }
+        function nextBeneficiaryId() {
+            let max = 0;
+            db.beneficiaries.forEach(b => { const n = parseInt(String(b.id).replace(/\D/g, ''), 10); if (!isNaN(n) && n > max) max = n; });
+            const next = Math.max(max + 1, db.counters.beneficiary || 15);
+            db.counters.beneficiary = next + 1;
+            return 'B' + String(next).padStart(3, '0');
+        }
+        function nextDisbId() {
+            let max = 0;
+            db.disbursements.forEach(d => { const n = parseInt(String(d.id).replace(/\D/g, ''), 10); if (!isNaN(n) && n > max) max = n; });
+            const next = Math.max(max + 1, db.counters.disbursement || 17);
+            db.counters.disbursement = next + 1;
+            return 'D' + String(next).padStart(3, '0');
+        }
+        function nextReceiptNo() {
+            const n = db.counters.receipt || 1001;
+            db.counters.receipt = n + 1;
+            return `ABSWF-RCP-2026-${String(n).padStart(4, '0')}`;
+        }
+        function nextVoucherNo() {
+            const n = db.counters.voucher || 2001;
+            db.counters.voucher = n + 1;
+            return `ABSWF-VCH-2026-${String(n).padStart(4, '0')}`;
+        }
+
+        // ==================== ACTIVE USER & RIGHTS ====================
+        function getActiveUser() {
+            return db.users.find(u => u.id === db.activeUserId) || db.users[0];
+        }
+        function can(right) {
+            const u = getActiveUser();
+            if (!u) return true;
+            if (u.id === 'ADMIN') return true;
+            return Boolean(u.rights && u.rights[right]);
+        }
+        function denyIfNo(right, label) {
+            if (!can(right)) {
+                showToast(`Access Denied: Aap ki User ID (${getActiveUser().id}) ko "${label}" ka right nahi hai.`, 'error');
+                return true;
+            }
+            return false;
+        }
+
+        // ==================== HELPERS ====================
+        const fmtPKR = v => 'PKR ' + Number(v || 0).toLocaleString('en-PK');
+        const todayStr = () => new Date().toISOString().split('T')[0];
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        const contribTotal = c => Number(c.sadqa||0)+Number(c.helpWinter||0)+Number(c.zakkat||0)+Number(c.fitrana||0)+Number(c.aug||0)+Number(c.sep||0)+Number(c.oct||0)+Number(c.nov||0)+Number(c.dec||0);
+        const disbTotal = d => Number(d.aug||0)+Number(d.sep||0)+Number(d.oct||0)+Number(d.nov||0)+Number(d.dec||0);
+        const getBankBalance = bankId => {
+            const b = db.banks.find(x => x.id === bankId);
+            const opening = Number(b?.openingBalance || 0);
+            const ledgerNet = db.ledger.filter(l => l.bankId === bankId).reduce((s, l) => s + Number(l.credit||0) - Number(l.debit||0), 0);
+            return opening + ledgerNet;
+        };
+
+        function showToast(msg, type = 'success') {
+            const w = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in ${type==='error'?'bg-rose-600 text-white':'bg-emerald-700 text-white'}`;
+            el.innerHTML = `<i class="fa-solid ${type==='error'?'fa-circle-exclamation':'fa-circle-check'}"></i><span>${esc(msg)}</span>`;
+            w.appendChild(el);
+            setTimeout(() => { el.style.opacity='0'; setTimeout(() => el.remove(), 220); }, 3200);
+        }
+
+        function askConfirm(msg, fn) {
+            document.getElementById('confirm-modal-message').textContent = msg;
+            pendingConfirmFn = fn;
+            document.getElementById('confirm-modal-overlay').classList.remove('hidden');
+        }
+        function closeConfirm() { document.getElementById('confirm-modal-overlay').classList.add('hidden'); pendingConfirmFn = null; }
+        document.getElementById('confirm-modal-yes').addEventListener('click', () => {
+            const fn = pendingConfirmFn; closeConfirm(); if (fn) fn();
+        });
+
+        function openModal(title, html) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = html;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+        function closePrintModal() { document.getElementById('print-modal-overlay').classList.add('hidden'); }
+
+        // ==================== NAVIGATION ====================
+        const tabTitles = {
+            dashboard: 'Dashboard Overview',
+            members: 'Members / Donors',
+            contributions: 'Contributions Matrix',
+            beneficiaries: 'Mustahaqeen / Beneficiaries (3-Step Approval)',
+            disbursements: 'Disbursements / Imdad',
+            banks: 'Bank Accounts & Ledger',
+            reports: 'Reports, PDF & Backup',
+            admin: 'Admin & User Rights Management'
+        };
+        function switchTab(tab) {
+            if (tab === 'admin' && denyIfNo('admin', 'Admin & User Management')) return;
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+            document.getElementById('page-title').textContent = tabTitles[tab] || 'Dashboard';
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const a = b.dataset.tab === tab;
+                b.className = `nav-btn w-full flex items-center ${(b.dataset.tab==='members'||b.dataset.tab==='beneficiaries')?'justify-between':'gap-3'} px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${a?'bg-emerald-600 text-white shadow-md':'text-slate-300 hover:bg-slate-800 hover:text-white'}`;
+            });
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+            if (tab === 'dashboard') renderCharts();
+        }
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        // ==================== REFRESH ALL UI ====================
+        function refreshUI() {
+            const totalContrib = db.contributions.reduce((s, c) => s + contribTotal(c), 0);
+            const totalDisb = db.disbursements.reduce((s, d) => s + disbTotal(d), 0);
+            const balance = totalContrib - totalDisb;
+
+            document.getElementById('kpi-contributions').textContent = fmtPKR(totalContrib);
+            document.getElementById('kpi-disbursements').textContent = fmtPKR(totalDisb);
+            document.getElementById('kpi-balance').textContent = fmtPKR(balance);
+            document.getElementById('kpi-members').textContent = db.members.length;
+            document.getElementById('members-count-title').textContent = db.members.length;
+            document.getElementById('kpi-beneficiaries').textContent = db.beneficiaries.length;
+            document.getElementById('sidebar-balance').textContent = fmtPKR(balance);
+            document.getElementById('nav-members-badge').textContent = db.members.length;
+            document.getElementById('nav-benef-badge').textContent = db.beneficiaries.length;
+            document.getElementById('contrib-subtitle-total').textContent = fmtPKR(totalContrib);
+            document.getElementById('disb-subtitle-total').textContent = fmtPKR(totalDisb);
+
+            const u = getActiveUser();
+            document.getElementById('active-user-name').textContent = u.name;
+            const rCount = Object.values(u.rights || {}).filter(Boolean).length;
+            document.getElementById('active-user-role').textContent = `${u.id} • ${u.role} (${rCount}/7)`;
+
+            renderMembers();
+            renderContributions();
+            renderContribReceipts();
+            renderBeneficiaries();
+            renderDisbursements();
+            renderBankCards();
+            populateLedgerBankFilter();
+            renderLedger();
+            populatePDFSelects();
+            renderUsers();
+            renderCharts();
+        }
+
+        function populatePDFSelects() {
+            document.getElementById('pdf-member-select').innerHTML = db.members.map(m => `<option value="${m.id}">${m.id} — ${esc(m.name)}</option>`).join('');
+            document.getElementById('pdf-benef-select').innerHTML = db.beneficiaries.map(b => `<option value="${b.id}">${b.id} — ${esc(b.name)}</option>`).join('');
+            document.getElementById('pdf-disb-select').innerHTML = db.disbursements.map(d => `<option value="${d.id}">${d.id} — ${esc(d.name)} (${fmtPKR(disbTotal(d))})</option>`).join('');
+        }
+
+        // ==================== CHARTS ====================
+        function renderCharts() {
+            const totalSadqa = db.contributions.reduce((s, c) => s + Number(c.sadqa||0), 0);
+            const totalWinter = db.contributions.reduce((s, c) => s + Number(c.helpWinter||0), 0);
+            const totalMonthly = db.contributions.reduce((s, c) => s + Number(c.aug||0)+Number(c.sep||0)+Number(c.oct||0)+Number(c.nov||0)+Number(c.dec||0), 0);
+            const totalContrib = totalSadqa + totalWinter + totalMonthly;
+            const totalDisb = db.disbursements.reduce((s, d) => s + disbTotal(d), 0);
+
+            if (cashflowChart) cashflowChart.destroy();
+            cashflowChart = new Chart(document.getElementById('cashflowChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Contributions (Inflow)', 'Disbursements (Outflow)', 'Remaining Balance'],
+                    datasets: [{ label: 'PKR', data: [totalContrib, totalDisb, totalContrib - totalDisb], backgroundColor: ['#059669', '#e11d48', '#2563eb'], borderRadius: 10 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            if (fundChart) fundChart.destroy();
+            fundChart = new Chart(document.getElementById('fundChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sadqa', 'Help Winter', 'Monthly (Aug–Dec)'],
+                    datasets: [{ data: [totalSadqa, totalWinter, totalMonthly], backgroundColor: ['#059669', '#0ea5e9', '#f59e0b'], borderWidth: 2 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        // ==================== MEMBERS ====================
+        function renderMembers() {
+            const q = (document.getElementById('member-search')?.value || '').toLowerCase();
+            const rows = db.members.filter(m => `${m.id} ${m.name} ${m.phone} ${m.area}`.toLowerCase().includes(q));
+            document.getElementById('members-table-body').innerHTML = rows.map(m => {
+                const c = db.contributions.find(x => x.memberId === m.id);
+                const tot = c ? contribTotal(c) : 0;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 text-xs font-mono font-bold text-slate-700">${esc(m.id)}</td>
+                        <td class="px-4 py-3 text-xs font-bold text-slate-900">${esc(m.name)}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600">${esc(m.phone || '—')}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600">${esc(m.area || '—')}</td>
+                        <td class="px-4 py-3 text-xs text-right font-extrabold text-emerald-700">${fmtPKR(tot)}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openPrintMemberReceipt('${m.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-print"></i> PDF</button>
+                                <button onclick="openMemberModal('${m.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteMember('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') || `<tr><td colspan="6" class="p-6 text-center text-xs text-slate-400">No members found.</td></tr>`;
+        }
+
+        function openMemberModal(id = '') {
+            if (id && denyIfNo('edit', 'Edit Member')) return;
+            if (!id && denyIfNo('add', 'Add Member')) return;
+            const autoId = id || (() => {
+                let max = 10000;
+                db.members.forEach(m => { const n = parseInt(m.id, 10); if (!isNaN(n) && n > max) max = n; });
+                return String(Math.max(max + 1, db.counters.member || 10049));
+            })();
+            const m = id ? db.members.find(x => x.id === id) : { id: autoId, name: '', phone: '', area: '', joinDate: todayStr(), status: 'Active' };
+            openModal(id ? `Edit Member (${m.id})` : `Add New Member (Auto ID: ${autoId})`, `
+                <form onsubmit="saveMember(event, '${id}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Unique Member ID (Auto) *</label><input name="id" required readonly value="${esc(m.id)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-100 font-mono font-bold"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Full Name *</label><input name="name" required value="${esc(m.name)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Phone / WhatsApp</label><input name="phone" value="${esc(m.phone)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Area / Location</label><input name="area" value="${esc(m.area)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${id?'Update Member':'Save Member'}</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveMember(e, id) {
+            e.preventDefault();
+            const obj = Object.fromEntries(new FormData(e.target).entries());
+            if (id) {
+                const idx = db.members.findIndex(x => x.id === id);
+                db.members[idx] = { ...db.members[idx], ...obj };
+                const ci = db.contributions.findIndex(x => x.memberId === id);
+                if (ci >= 0) { db.contributions[ci].name = obj.name; db.contributions[ci].area = obj.area; }
+                showToast('Member updated.');
+            } else {
+                const uniqueId = nextMemberId();
+                db.members.push({ ...obj, id: uniqueId, joinDate: todayStr(), status: 'Active' });
+                db.contributions.push({ memberId: uniqueId, name: obj.name, area: obj.area, sadqa: 0, helpWinter: 0, zakkat: 0, fitrana: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0 });
+                showToast(`Member added with Unique ID: ${uniqueId}`);
+            }
+            closeModal(); saveDB();
+        }
+
+        function deleteMember(id) {
+            if (denyIfNo('delete', 'Delete Member')) return;
+            askConfirm(`Delete member ${id} and their contribution record?`, () => {
+                db.members = db.members.filter(x => x.id !== id);
+                db.contributions = db.contributions.filter(x => x.memberId !== id);
+                saveDB(); showToast('Member deleted.');
+            });
+        }
+
+        // ==================== CONTRIBUTIONS MATRIX & BANK/CASH LINK ====================
+        function renderContributions() {
+            const q = (document.getElementById('contrib-search')?.value || '').toLowerCase();
+            const rows = db.contributions.filter(c => `${c.memberId} ${c.name} ${c.area}`.toLowerCase().includes(q));
+            document.getElementById('contributions-table-body').innerHTML = rows.map(c => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2.5 font-mono font-bold">${esc(c.memberId)}</td>
+                    <td class="px-3 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${esc(c.name)}</td>
+                    <td class="px-3 py-2.5 text-right">${c.sadqa ? Number(c.sadqa).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.helpWinter ? Number(c.helpWinter).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.zakkat ? Number(c.zakkat).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.fitrana ? Number(c.fitrana).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.aug ? Number(c.aug).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.sep ? Number(c.sep).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.oct ? Number(c.oct).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.nov ? Number(c.nov).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${c.dec ? Number(c.dec).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right font-extrabold text-emerald-700">${fmtPKR(contribTotal(c))}</td>
+                    <td class="px-3 py-2.5 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="openContributionModal('${c.memberId}')" title="Add Payment / Edit" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="openPrintMemberReceipt('${c.memberId}')" title="Print Receipt" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-print"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderContribReceipts() {
+            const tbody = document.getElementById('contrib-receipts-body');
+            if (!tbody) return;
+            const list = [...(db.contribReceipts || [])].reverse();
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-center text-xs text-slate-400">Abhi tak koi nayi receipt record nahi hui. Upar "Record Contribution / Edit" se Cash ya Bank linked contribution add karein.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-mono font-bold text-emerald-700">${esc(r.receiptNo)}</td>
+                    <td class="px-4 py-2.5">${esc(r.date)}</td>
+                    <td class="px-4 py-2.5"><b>${esc(r.memberName)}</b><br><span class="text-[10px] font-mono text-slate-400">${esc(r.memberId)} • ${esc(r.phone || '—')}</span></td>
+                    <td class="px-4 py-2.5 uppercase font-semibold">${esc(r.category)}</td>
+                    <td class="px-4 py-2.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.paymentMode==='Bank'?'bg-blue-50 text-blue-700 border border-blue-200':'bg-amber-50 text-amber-800 border border-amber-200'}">${esc(r.paymentMode)}</span>
+                        ${r.bankName ? `<span class="text-[10px] text-slate-500 ml-1">${esc(r.bankName)}</span>` : ''}
+                    </td>
+                    <td class="px-4 py-2.5 text-right font-extrabold text-emerald-700">${fmtPKR(r.amount)}</td>
+                    <td class="px-4 py-2.5 text-center">
+                        <button onclick="openPrintSingleContribReceipt('${r.receiptNo}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-print"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openContributionModal(memberId = '') {
+            if (denyIfNo('add', 'Record Contribution')) return;
+            const targetId = memberId || db.members[0]?.id || '';
+            const m = db.members.find(x => x.id === targetId) || {};
+            const c = db.contributions.find(x => x.memberId === targetId) || { memberId: targetId, sadqa:0, helpWinter:0, zakkat:0, fitrana:0, aug:0, sep:0, oct:0, nov:0, dec:0 };
+            const bankOpts = db.banks.map(b => `<option value="${b.id}">${esc(b.bankName)} — ${esc(b.accNo)}</option>`).join('');
+            openModal(`Record Contribution (Cash / Bank Linked) — ${m.name || targetId}`, `
+                <form onsubmit="saveContributionWithReceipt(event)" class="space-y-4">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
+                        <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i>New Receipt Entry (Auto Receipt # & Bank Ledger Link)</p>
+                        <p class="text-[11px] text-emerald-700">Payment Mode "Bank" select karne par amount automatic aap ke selected Bank Account ke Ledger mein Credit ho jayegi.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold mb-1">Donor / Member *</label>
+                            <select name="memberId" id="c-member-sel" onchange="fillContribMemberDetails(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                ${db.members.map(mem => `<option value="${mem.id}" ${targetId===mem.id?'selected':''}>${mem.id} — ${esc(mem.name)} (${esc(mem.area||'—')})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div><label class="block text-xs font-semibold mb-1">Phone</label><input id="c-phone" name="phone" value="${esc(m.phone||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Area / Address</label><input id="c-area" name="area" value="${esc(m.area||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Date *</label><input name="date" type="date" required value="${todayStr()}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Fund Category / Month *</label>
+                            <select name="category" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                <option value="sadqa">Sadqa</option>
+                                <option value="helpWinter">Help Winter</option>
+                                <option value="zakkat">Zakkat</option>
+                                <option value="fitrana">Fitrana</option>
+                                <option value="aug">Monthly — Aug 2026</option>
+                                <option value="sep">Monthly — Sep 2026</option>
+                                <option value="oct">Monthly — Oct 2026</option>
+                                <option value="nov">Monthly — Nov 2026</option>
+                                <option value="dec">Monthly — Dec 2026</option>
+                            </select>
+                        </div>
+                        <div><label class="block text-xs font-semibold mb-1">New Amount (PKR)</label><input name="amount" type="number" min="0" value="0" placeholder="Enter amount to add" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-bold"></div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Payment Mode *</label>
+                            <select name="paymentMode" onchange="document.getElementById('c-bank-wrap').classList.toggle('hidden', this.value!=='Bank')" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                <option value="Bank">Bank Transfer / Deposit (Linked to Ledger)</option>
+                                <option value="Cash">Cash in Hand</option>
+                            </select>
+                        </div>
+                        <div id="c-bank-wrap" class="sm:col-span-2">
+                            <label class="block text-xs font-semibold mb-1">Select Foundation Bank Account *</label>
+                            <select name="bankId" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">${bankOpts}</select>
+                        </div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Remarks / Transaction Ref</label><input name="remarks" placeholder="e.g. JazzCash / Bank slip ref / cash received by" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+                    <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <summary class="text-xs font-bold text-slate-700 cursor-pointer">Or Edit Existing Matrix Totals Directly (${esc(m.name||targetId)})</summary>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3">
+                            ${['sadqa','helpWinter','zakkat','fitrana','aug','sep','oct','nov','dec'].map(k => `
+                                <div><label class="block text-[10px] font-semibold uppercase mb-0.5">${k}</label><input name="edit_${k}" type="number" min="0" value="${c[k]||0}" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"></div>
+                            `).join('')}
+                        </div>
+                        <label class="flex items-center gap-2 mt-3 text-xs font-semibold text-slate-700">
+                            <input type="checkbox" name="useDirectEdit" value="1"> Direct matrix values save karein (New Amount = 0 rakhein)
+                        </label>
+                    </details>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save & Post</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function fillContribMemberDetails(memberId) {
+            const m = db.members.find(x => x.id === memberId);
+            if (!m) return;
+            const p = document.getElementById('c-phone');
+            const a = document.getElementById('c-area');
+            if (p) p.value = m.phone || '';
+            if (a) a.value = m.area || '';
+        }
+
+        function saveContributionWithReceipt(e) {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            const m = db.members.find(x => x.id === fd.memberId);
+            if (!m) return;
+
+            // Update member phone/area if modified
+            m.phone = fd.phone || m.phone;
+            m.area = fd.area || m.area;
+
+            let idx = db.contributions.findIndex(x => x.memberId === fd.memberId);
+            if (idx < 0) {
+                db.contributions.push({ memberId: fd.memberId, name: m.name, area: m.area, sadqa:0, helpWinter:0, zakkat:0, fitrana:0, aug:0, sep:0, oct:0, nov:0, dec:0 });
+                idx = db.contributions.length - 1;
+            }
+            const rec = db.contributions[idx];
+            rec.name = m.name;
+            rec.area = m.area;
+
+            const amt = Number(fd.amount || 0);
+            if (fd.useDirectEdit === '1') {
+                ['sadqa','helpWinter','zakkat','fitrana','aug','sep','oct','nov','dec'].forEach(k => {
+                    rec[k] = Number(fd['edit_' + k] || 0);
+                });
+                closeModal(); saveDB(); showToast('Contribution matrix updated directly.');
+                return;
+            }
+
+            if (amt <= 0) {
+                showToast('Please enter a valid Amount > 0 (ya Direct Edit checkbox tick karein).', 'error');
+                return;
+            }
+
+            rec[fd.category] = Number(rec[fd.category] || 0) + amt;
+            const receiptNo = nextReceiptNo();
+            const bankObj = fd.paymentMode === 'Bank' ? db.banks.find(b => b.id === fd.bankId) : null;
+
+            db.contribReceipts.push({
+                receiptNo,
+                date: fd.date || todayStr(),
+                memberId: m.id,
+                memberName: m.name,
+                phone: m.phone || '',
+                area: m.area || '',
+                category: fd.category,
+                amount: amt,
+                paymentMode: fd.paymentMode,
+                bankId: bankObj ? bankObj.id : '',
+                bankName: bankObj ? bankObj.bankName : '',
+                remarks: fd.remarks || ''
+            });
+
+            if (fd.paymentMode === 'Bank' && bankObj) {
+                db.ledger.push({
+                    id: `l_${Date.now()}`,
+                    date: fd.date || todayStr(),
+                    refNo: receiptNo,
+                    bankId: bankObj.id,
+                    description: `Contribution (${fd.category.toUpperCase()}) — ${m.name} (${m.id})${fd.remarks ? ' | ' + fd.remarks : ''}`,
+                    debit: 0,
+                    credit: amt
+                });
+            }
+
+            closeModal(); saveDB();
+            showToast(`Receipt ${receiptNo} saved! ${fd.paymentMode==='Bank'?'Bank Ledger updated.':''}`);
+        }
+
+        // ==================== BENEFICIARIES / 3-PERSON APPROVAL ====================
+        function renderBeneficiaries() {
+            const q = (document.getElementById('benef-search')?.value || '').toLowerCase();
+            const cat = document.getElementById('benef-cat-filter')?.value || '';
+            const rows = db.beneficiaries.filter(b => `${b.id} ${b.name} ${b.cnic} ${b.phone} ${b.address||''} ${b.remarks||''}`.toLowerCase().includes(q) && (!cat || b.category === cat));
+
+            document.getElementById('beneficiaries-table-body').innerHTML = rows.map(b => {
+                const apps = Array.isArray(b.approvals) && b.approvals.length === 3 ? b.approvals : [false, false, false];
+                const cnt = apps.filter(Boolean).length;
+                const badgeCls = cnt === 3 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (cnt > 0 ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-mono font-bold text-slate-700">${esc(b.id)}</td>
+                        <td class="px-4 py-3">
+                            <p class="font-bold text-slate-900">${esc(b.name)}</p>
+                            <p class="text-[11px] font-mono text-slate-400">${esc(b.cnic || 'No CNIC')}</p>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${esc(b.category)}</span>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${esc(b.phone || '—')}</p>
+                        </td>
+                        <td class="px-4 py-3 text-right font-extrabold text-slate-900">${fmtPKR(b.monthlyPayment)}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${cnt}/3 ${cnt===3?'Approved':'Pending'}</span>
+                                ${apps.map((ok, i) => `
+                                    <button onclick="toggleApprover('${b.id}', ${i})" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${ok ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                                        A${i+1} ${ok?'✓':'○'}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openPrintBeneficiaryForm('${b.id}')" title="Print Registration Form PDF" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-print"></i> Form</button>
+                                <button onclick="openBeneficiaryModal('${b.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
+                                <button onclick="deleteBeneficiary('${b.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleApprover(id, idx) {
+            if (denyIfNo('approve', 'Approve Mustahaqeen')) return;
+            const b = db.beneficiaries.find(x => x.id === id);
+            if (!b) return;
+            if (!Array.isArray(b.approvals) || b.approvals.length !== 3) b.approvals = [false, false, false];
+            b.approvals[idx] = !b.approvals[idx];
+            saveDB();
+            const cnt = b.approvals.filter(Boolean).length;
+            showToast(`${b.name} — Approver ${idx+1} updated (${cnt}/3 Approved).`);
+        }
+
+        function openBeneficiaryModal(id = '') {
+            if (id && denyIfNo('edit', 'Edit Beneficiary')) return;
+            if (!id && denyIfNo('add', 'Add Beneficiary')) return;
+            const autoId = id || (() => {
+                let max = 0;
+                db.beneficiaries.forEach(b => { const n = parseInt(String(b.id).replace(/\D/g, ''), 10); if (!isNaN(n) && n > max) max = n; });
+                return 'B' + String(Math.max(max + 1, db.counters.beneficiary || 15)).padStart(3, '0');
+            })();
+            const b = id ? db.beneficiaries.find(x => x.id === id) : { id: autoId, name: '', fatherHusband: '', cnic: '', phone: '', easypaisa: '', bankName: '', accountTitle: '', accountNo: '', category: 'Widow', monthlyPayment: 5000, familySize: '', incomeSource: '', address: '', remarks: '' };
+            openModal(id ? `Edit Mustahaq Registration Form (${b.id})` : `New Mustahaq Registration Form (Auto ID: ${autoId})`, `
+                <form onsubmit="saveBeneficiary(event, '${id}')" class="space-y-4">
+                    <p class="text-[11px] font-bold uppercase text-emerald-700 border-b border-emerald-200 pb-1">1. Personal Information</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Unique Mustahaq ID (Auto) *</label><input name="id" required readonly value="${esc(b.id)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-100 font-mono font-bold"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Full Name *</label><input name="name" required value="${esc(b.name)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Father / Husband Name</label><input name="fatherHusband" value="${esc(b.fatherHusband||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">CNIC Number *</label><input name="cnic" placeholder="13101-XXXXXXX-X" value="${esc(b.cnic||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Phone / Mobile</label><input name="phone" value="${esc(b.phone||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Category *</label>
+                            <select name="category" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                ${['Widow','General Aid','Medical Assistance','jobless','Orphan','Disabled / Elderly'].map(c => `<option ${b.category===c?'selected':''}>${c}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] font-bold uppercase text-emerald-700 border-b border-emerald-200 pb-1">2. Family & Address Details</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Family Details / Dependents</label><input name="familySize" placeholder="e.g. 2 sons, 1 daughter" value="${esc(b.familySize||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Income Source (If any)</label><input name="incomeSource" placeholder="e.g. None / Daily wager" value="${esc(b.incomeSource||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Complete Residential Address</label><input name="address" value="${esc(b.address||b.remarks||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+
+                    <p class="text-[11px] font-bold uppercase text-emerald-700 border-b border-emerald-200 pb-1">3. Payment / Account Details</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Monthly Payment (PKR) *</label><input name="monthlyPayment" type="number" min="0" value="${b.monthlyPayment||0}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-bold"></div>
+                        <div><label class="block text-xs font-semibold mb-1">EasyPaisa / JazzCash #</label><input name="easypaisa" value="${esc(b.easypaisa||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Bank Name</label><input name="bankName" value="${esc(b.bankName||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Account Title</label><input name="accountTitle" value="${esc(b.accountTitle||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Bank Account / IBAN Number</label><input name="accountNo" value="${esc(b.accountNo||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"></div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Remarks / Verification Notes</label><input name="remarks" value="${esc(b.remarks||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">${id?'Update Form':'Save Registration'}</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveBeneficiary(e, id) {
+            e.preventDefault();
+            const obj = Object.fromEntries(new FormData(e.target).entries());
+            obj.monthlyPayment = Number(obj.monthlyPayment || 0);
+            if (id) {
+                const idx = db.beneficiaries.findIndex(x => x.id === id);
+                db.beneficiaries[idx] = { ...db.beneficiaries[idx], ...obj };
+                showToast('Beneficiary updated.');
+            } else {
+                const uniqueId = nextBeneficiaryId();
+                db.beneficiaries.push({ ...obj, id: uniqueId, approvals: [false, false, false] });
+                showToast(`Mustahaq added with Unique ID: ${uniqueId}`);
+            }
+            closeModal(); saveDB();
+        }
+
+        function deleteBeneficiary(id) {
+            if (denyIfNo('delete', 'Delete Beneficiary')) return;
+            askConfirm(`Delete beneficiary ${id}?`, () => {
+                db.beneficiaries = db.beneficiaries.filter(x => x.id !== id);
+                saveDB(); showToast('Beneficiary deleted.');
+            });
+        }
+
+        // ==================== DISBURSEMENTS ====================
+        function renderDisbursements() {
+            const q = (document.getElementById('disb-search')?.value || '').toLowerCase();
+            const rows = db.disbursements.filter(d => `${d.id} ${d.benefId||''} ${d.name} ${d.type} ${d.remarks}`.toLowerCase().includes(q));
+            document.getElementById('disbursements-table-body').innerHTML = rows.map(d => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2.5 font-mono font-bold">${esc(d.id)}</td>
+                    <td class="px-3 py-2.5 font-mono font-semibold text-amber-700">${esc(d.benefId || '—')}</td>
+                    <td class="px-3 py-2.5 font-semibold text-slate-900 whitespace-nowrap">${esc(d.name)}</td>
+                    <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.type==='Medical Assistance'?'bg-rose-50 text-rose-700 border border-rose-200':'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${esc(d.type)}</span><p class="text-[10px] text-slate-400 mt-0.5">${esc(d.remarks)}</p></td>
+                    <td class="px-3 py-2.5 text-right">${d.aug ? Number(d.aug).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${d.sep ? Number(d.sep).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${d.oct ? Number(d.oct).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${d.nov ? Number(d.nov).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right">${d.dec ? Number(d.dec).toLocaleString() : '—'}</td>
+                    <td class="px-3 py-2.5 text-right font-extrabold text-rose-600">${fmtPKR(disbTotal(d))}</td>
+                    <td class="px-3 py-2.5">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="openDisbHistoryModal('${d.id}')" title="Monthly Slips & History" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-clock-rotate-left"></i> Slips</button>
+                            <button onclick="openPrintAidVoucher('${d.id}')" title="Full Year PDF" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold"><i class="fa-solid fa-print"></i></button>
+                            <button onclick="openDisbursementModal('${d.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openDisbHistoryModal(id) {
+            const d = db.disbursements.find(x => x.id === id);
+            if (!d) return;
+            const months = [
+                { key: 'aug', label: 'August 2026' },
+                { key: 'sep', label: 'September 2026' },
+                { key: 'oct', label: 'October 2026' },
+                { key: 'nov', label: 'November 2026' },
+                { key: 'dec', label: 'December 2026' }
+            ];
+            openModal(`Monthly Slips & History — ${d.name} (${d.id})`, `
+                <div class="space-y-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-2 text-xs">
+                        <div><b>Mustahaq ID:</b> <span class="font-mono text-amber-700">${esc(d.benefId||'—')}</span> | <b>Type:</b> ${esc(d.type)}</div>
+                        <div class="font-extrabold text-rose-600 text-sm">Total 2026: ${fmtPKR(disbTotal(d))}</div>
+                    </div>
+                    <table class="w-full text-xs text-left border border-slate-200 rounded-xl overflow-hidden">
+                        <thead class="bg-slate-100 font-bold text-slate-700">
+                            <tr>
+                                <th class="px-4 py-2.5">Month</th>
+                                <th class="px-4 py-2.5 text-right">Amount Paid</th>
+                                <th class="px-4 py-2.5 text-center">Status</th>
+                                <th class="px-4 py-2.5 text-center">Monthly Slip PDF</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${months.map(m => {
+                                const amt = Number(d[m.key] || 0);
+                                return `
+                                    <tr>
+                                        <td class="px-4 py-2.5 font-semibold">${m.label}</td>
+                                        <td class="px-4 py-2.5 text-right font-bold ${amt>0?'text-emerald-700':'text-slate-400'}">${amt>0?fmtPKR(amt):'—'}</td>
+                                        <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${amt>0?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-500'}">${amt>0?'Paid':'Unpaid'}</span></td>
+                                        <td class="px-4 py-2.5 text-center">
+                                            ${amt>0?`<button onclick="closeModal(); openPrintMonthlySlip('${d.id}','${m.key}','${m.label}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold"><i class="fa-solid fa-print mr-1"></i>Print Slip</button>`:'<span class="text-slate-300">—</span>'}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Close</button>
+                        <button onclick="closeModal(); openPrintAidVoucher('${d.id}')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i>Print Full Year Voucher</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openDisbursementModal(id = '') {
+            if (id && denyIfNo('edit', 'Edit Disbursement')) return;
+            if (!id && denyIfNo('add', 'Add Disbursement')) return;
+            const autoId = id || (() => {
+                let max = 0;
+                db.disbursements.forEach(d => { const n = parseInt(String(d.id).replace(/\D/g, ''), 10); if (!isNaN(n) && n > max) max = n; });
+                return 'D' + String(Math.max(max + 1, db.counters.disbursement || 17)).padStart(3, '0');
+            })();
+            const d = id ? db.disbursements.find(x => x.id === id) : { id: autoId, benefId: db.beneficiaries[0]?.id || '', name: db.beneficiaries[0]?.name || '', type: 'Monthly Imdad', remarks: '', aug:0, sep:0, oct:0, nov:0, dec:0 };
+            openModal(id ? `Edit Disbursement (${d.id})` : `Add Disbursement (Auto ID: ${autoId})`, `
+                <form onsubmit="saveDisbursement(event, '${id}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Disb ID (Auto) *</label><input name="id" required readonly value="${esc(d.id)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-slate-100 font-mono font-bold"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Link Mustahaq ID</label>
+                            <select name="benefId" onchange="const b=db.beneficiaries.find(x=>x.id===this.value); if(b) this.form.name.value=b.name;" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                ${db.beneficiaries.map(b => `<option value="${b.id}" ${d.benefId===b.id?'selected':''}>${b.id} — ${esc(b.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Beneficiary Name *</label><input name="name" required value="${esc(d.name)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Type</label>
+                            <select name="type" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                <option ${d.type==='Monthly Imdad'?'selected':''}>Monthly Imdad</option>
+                                <option ${d.type==='Medical Assistance'?'selected':''}>Medical Assistance</option>
+                            </select>
+                        </div>
+                        <div><label class="block text-xs font-semibold mb-1">Remarks / Purpose</label><input name="remarks" value="${esc(d.remarks)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        ${['aug','sep','oct','nov','dec'].map(m => `<div><label class="block text-[11px] font-semibold uppercase mb-1">${m}-26</label><input name="${m}" type="number" min="0" value="${d[m]||0}" class="w-full px-2 py-1.5 text-sm rounded-xl border border-slate-300"></div>`).join('')}
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Save</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveDisbursement(e, id) {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            const rec = { id: id || nextDisbId(), benefId: fd.benefId, name: fd.name, type: fd.type, remarks: fd.remarks, aug: Number(fd.aug||0), sep: Number(fd.sep||0), oct: Number(fd.oct||0), nov: Number(fd.nov||0), dec: Number(fd.dec||0) };
+            if (id) {
+                const idx = db.disbursements.findIndex(x => x.id === id);
+                db.disbursements[idx] = { ...db.disbursements[idx], ...rec };
+            } else db.disbursements.push(rec);
+            closeModal(); saveDB(); showToast('Disbursement saved.');
+        }
+
+        // ==================== BANK & LEDGER ====================
+        function renderBankCards() {
+            document.getElementById('bank-cards-grid').innerHTML = db.banks.map(b => `
+                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="font-extrabold text-sm text-slate-900">${esc(b.bankName)}</p>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${esc(b.accountType||'Current')}</span>
+                        </div>
+                        <p class="text-[11px] font-semibold text-slate-700 mt-1">${esc(b.title)}</p>
+                        <p class="text-[11px] font-mono text-slate-500">Acc: ${esc(b.accNo)}</p>
+                        ${b.iban ? `<p class="text-[10px] font-mono text-slate-400">IBAN: ${esc(b.iban)}</p>` : ''}
+                        <p class="text-[10px] text-slate-400 mt-0.5">Branch: ${esc(b.branch||'—')} ${b.branchCode ? `(${esc(b.branchCode)})` : ''}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] text-slate-400">Current Balance</p>
+                            <p class="text-xl font-extrabold text-emerald-700">${fmtPKR(getBankBalance(b.id))}</p>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="openBankModal('${b.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
+                            ${b.id !== 'b1' ? `<button onclick="deleteBank('${b.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openBankModal(id = '') {
+            if (denyIfNo('banks', 'Manage Bank Accounts')) return;
+            const b = id ? db.banks.find(x => x.id === id) : { id: '', bankName: '', title: 'AAGOSH BANDI SARARAH WELFARE FOUNDATION', accNo: '', iban: '', branch: '', branchCode: '', accountType: 'Current', openingBalance: 0 };
+            openModal(id ? `Edit Bank Account — ${b.bankName}` : 'Add New Bank Account (Complete Details)', `
+                <form onsubmit="saveBank(event, '${id}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">Bank Name *</label><input name="bankName" required placeholder="e.g. Meezan Bank / HBL" value="${esc(b.bankName)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Account Title *</label><input name="title" required value="${esc(b.title)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Account Number *</label><input name="accNo" required value="${esc(b.accNo)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"></div>
+                        <div><label class="block text-xs font-semibold mb-1">IBAN Number</label><input name="iban" placeholder="PK00XXXX..." value="${esc(b.iban||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Branch Name</label><input name="branch" value="${esc(b.branch||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Branch Code</label><input name="branchCode" value="${esc(b.branchCode||'')}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Account Type</label>
+                            <select name="accountType" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                                <option ${(b.accountType||'Current')==='Current'?'selected':''}>Current</option>
+                                <option ${b.accountType==='Savings'?'selected':''}>Savings</option>
+                                <option ${b.accountType==='Welfare / NGO'?'selected':''}>Welfare / NGO</option>
+                            </select>
+                        </div>
+                        <div><label class="block text-xs font-semibold mb-1">Opening Balance (PKR)</label><input name="openingBalance" type="number" min="0" value="${b.openingBalance||0}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-bold"></div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">${id?'Update Account':'Add Bank Account'}</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveBank(e, id) {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            fd.openingBalance = Number(fd.openingBalance || 0);
+            if (id) {
+                const idx = db.banks.findIndex(x => x.id === id);
+                db.banks[idx] = { ...db.banks[idx], ...fd };
+                showToast('Bank account updated.');
+            } else {
+                db.banks.push({ ...fd, id: `b_${Date.now()}` });
+                showToast('New bank account added.');
+            }
+            closeModal(); saveDB();
+        }
+
+        function deleteBank(id) {
+            if (denyIfNo('banks', 'Delete Bank Account')) return;
+            askConfirm('Delete this bank account?', () => {
+                db.banks = db.banks.filter(x => x.id !== id);
+                saveDB(); showToast('Bank account deleted.');
+            });
+        }
+
+        function populateLedgerBankFilter() {
+            const sel = document.getElementById('ledger-bank-filter');
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">All Bank Accounts</option>` + db.banks.map(b => `<option value="${b.id}" ${prev===b.id?'selected':''}>${esc(b.bankName)}</option>`).join('');
+        }
+
+        function renderLedger() {
+            const q = (document.getElementById('ledger-search')?.value || '').toLowerCase();
+            const bankFilter = document.getElementById('ledger-bank-filter')?.value || '';
+            let running = 0;
+            const rows = db.ledger.filter(l => !bankFilter || l.bankId === bankFilter).map(l => {
+                running += Number(l.credit||0) - Number(l.debit||0);
+                return { ...l, running };
+            }).filter(l => `${l.refNo} ${l.description}`.toLowerCase().includes(q));
+            document.getElementById('ledger-table-body').innerHTML = rows.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">${esc(l.date)}</td>
+                    <td class="px-4 py-3 font-mono font-bold">${esc(l.refNo)}</td>
+                    <td class="px-4 py-3">${esc(db.banks.find(b=>b.id===l.bankId)?.bankName||'Account')}</td>
+                    <td class="px-4 py-3">${esc(l.description)}</td>
+                    <td class="px-4 py-3 text-right font-bold text-rose-600">${l.debit?fmtPKR(l.debit):'—'}</td>
+                    <td class="px-4 py-3 text-right font-bold text-emerald-700">${l.credit?fmtPKR(l.credit):'—'}</td>
+                    <td class="px-4 py-3 text-right font-extrabold text-slate-900">${fmtPKR(l.running)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openBankEntryModal(mode) {
+            if (denyIfNo('banks', 'Post Bank Entry')) return;
+            const bankOpts = db.banks.map(b => `<option value="${b.id}">${esc(b.bankName)} (${esc(b.accNo)})</option>`).join('');
+            openModal(mode === 'deposit' ? 'Manual Bank Deposit' : 'Manual Bank Withdrawal', `
+                <form onsubmit="saveBankEntry(event, '${mode}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Bank Account *</label><select name="bankId" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">${bankOpts}</select></div>
+                        <div><label class="block text-xs font-semibold mb-1">Date</label><input name="date" type="date" required value="${todayStr()}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Amount (PKR)</label><input name="amount" type="number" min="1" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div class="sm:col-span-2"><label class="block text-xs font-semibold mb-1">Description</label><input name="description" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl ${mode==='deposit'?'bg-emerald-600':'bg-rose-600'} text-white text-xs font-bold">Post Entry</button>
+                    </div>
+                </form>
+            `);
+        }
+        function saveBankEntry(e, mode) {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            const amt = Number(fd.amount);
+            const ref = mode === 'deposit' ? nextReceiptNo() : nextVoucherNo();
+            db.ledger.push({ id: `l_${Date.now()}`, date: fd.date, refNo: ref, bankId: fd.bankId || 'b1', description: fd.description, debit: mode==='withdrawal'?amt:0, credit: mode==='deposit'?amt:0 });
+            closeModal(); saveDB(); showToast(`Manual ${mode} posted (${ref}).`);
+        }
+
+        // ==================== ADMIN & USER RIGHTS ====================
+        function renderUsers() {
+            const tbody = document.getElementById('users-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = db.users.map(u => {
+                const rights = Object.entries(u.rights || {}).filter(([,v]) => v).map(([k]) => `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">${k}</span>`).join(' ');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-mono font-bold text-slate-900">${esc(u.id)} ${u.id===db.activeUserId?'<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-600 text-white">ACTIVE</span>':''}</td>
+                        <td class="px-4 py-3 font-semibold">${esc(u.name)}</td>
+                        <td class="px-4 py-3">${esc(u.role)}</td>
+                        <td class="px-4 py-3"><div class="flex flex-wrap gap-1">${rights || '<span class="text-slate-400">Read Only</span>'}</div></td>
+                        <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='Active'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${esc(u.status||'Active')}</span></td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex justify-center gap-1.5">
+                                <button onclick="openUserModal('${u.id}')" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Rights</button>
+                                ${u.id !== 'ADMIN' ? `<button onclick="deleteUser('${u.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openUserModal(id = '') {
+            if (denyIfNo('admin', 'Create/Edit Users')) return;
+            const u = id ? db.users.find(x => x.id === id) : { id: '', name: '', pin: '', role: 'Data Entry Officer', status: 'Active', rights: { add: true, edit: false, delete: false, approve: false, banks: false, reports: true, admin: false } };
+            const r = u.rights || {};
+            openModal(id ? `Edit User Rights — ${u.id}` : 'Create New User ID & Assign Rights', `
+                <form onsubmit="saveUser(event, '${id}')" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold mb-1">User ID *</label><input name="id" required ${id?'readonly':''} value="${esc(u.id)}" placeholder="e.g. STAFF1" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono uppercase ${id?'bg-slate-100':''}"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Full Name *</label><input name="name" required value="${esc(u.name)}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                        <div><label class="block text-xs font-semibold mb-1">PIN / Password *</label><input name="pin" required value="${esc(u.pin)}" placeholder="e.g. 1234" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"></div>
+                        <div><label class="block text-xs font-semibold mb-1">Role / Designation</label><input name="role" value="${esc(u.role)}" placeholder="e.g. Finance Secretary" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-xs font-bold text-slate-900 mb-2.5">Assign Permissions / Rights:</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                            ${[
+                                ['add', 'Add Records'],
+                                ['edit', 'Edit Records'],
+                                ['delete', 'Delete Records'],
+                                ['approve', 'Approve Mustahaqeen'],
+                                ['banks', 'Manage Banks & Ledger'],
+                                ['reports', 'Reports / Print / CSV'],
+                                ['admin', 'Admin & Create Users']
+                            ].map(([k, lbl]) => `
+                                <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                                    <input type="checkbox" name="r_${k}" ${r[k]?'checked':''} class="rounded text-emerald-600"> ${lbl}
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${id?'Update Rights':'Create User'}</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function saveUser(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const uid = (fd.get('id') || '').trim().toUpperCase();
+            const rights = {
+                add: fd.get('r_add') === 'on',
+                edit: fd.get('r_edit') === 'on',
+                delete: fd.get('r_delete') === 'on',
+                approve: fd.get('r_approve') === 'on',
+                banks: fd.get('r_banks') === 'on',
+                reports: fd.get('r_reports') === 'on',
+                admin: fd.get('r_admin') === 'on'
+            };
+            const obj = { id: uid, name: fd.get('name'), pin: fd.get('pin'), role: fd.get('role'), status: 'Active', rights };
+            if (id) {
+                const idx = db.users.findIndex(x => x.id === id);
+                db.users[idx] = { ...db.users[idx], ...obj, id };
+                showToast(`User ${id} updated.`);
+            } else {
+                if (db.users.some(x => x.id === uid)) { showToast('Yeh User ID pehle se mojood hai.', 'error'); return; }
+                db.users.push(obj);
+                showToast(`User ID ${uid} created.`);
+            }
+            closeModal(); saveDB();
+        }
+
+        function deleteUser(id) {
+            if (denyIfNo('admin', 'Delete User')) return;
+            askConfirm(`Delete User ID ${id}?`, () => {
+                db.users = db.users.filter(x => x.id !== id);
+                if (db.activeUserId === id) db.activeUserId = 'ADMIN';
+                saveDB(); showToast('User deleted.');
+            });
+        }
+
+        function openLoginModal() {
+            openModal('Switch Active User ID', `
+                <form onsubmit="switchActiveUser(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Select User ID</label>
+                        <select name="userId" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                            ${db.users.map(u => `<option value="${u.id}" ${u.id===db.activeUserId?'selected':''}>${u.id} — ${esc(u.name)} (${esc(u.role)})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">PIN / Password <span class="text-slate-400">(Default Admin PIN: 1234)</span></label>
+                        <input name="pin" type="password" required placeholder="Enter PIN" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Login / Switch</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function switchActiveUser(e) {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            const u = db.users.find(x => x.id === fd.userId);
+            if (!u || String(u.pin) !== String(fd.pin)) {
+                showToast('Ghalat PIN / Password.', 'error');
+                return;
+            }
+            db.activeUserId = u.id;
+            closeModal(); saveDB();
+            showToast(`Logged in as ${u.name} (${u.id}).`);
+        }
+
+        // ==================== A4 PRINT / PDF ====================
+        function letterhead(title, ref) {
+            return `
+                <div style="border-bottom:3px solid #059669; padding-bottom:12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div>
+                        <div style="font-size:16px; font-weight:800; color:#0f172a;">${esc(db.settings.name)}</div>
+                        <div style="font-size:11px; color:#475569;">${esc(db.settings.address)}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:12px; font-weight:800; color:#059669;">${esc(title)}</div>
+                        <div style="font-size:10px; color:#64748b;">Ref: ${esc(ref)} • Date: ${todayStr()}</div>
+                    </div>
+                </div>
+            `;
+        }
+        function openPrint(title, html) {
+            document.getElementById('print-modal-title').textContent = title;
+            document.getElementById('print-area').innerHTML = html;
+            document.getElementById('print-modal-overlay').classList.remove('hidden');
+        }
+        function openPrintMemberReceipt(id) {
+            const m = db.members.find(x => x.id === id);
+            const c = db.contributions.find(x => x.memberId === id) || {};
+            if (!m) return;
+            const autoRcp = nextReceiptNo();
+            saveDB();
+            openPrint(`Receipt — ${m.name}`, `
+                <div style="border:2px solid #059669; border-radius:8px; padding:20px;">
+                    ${letterhead('OFFICIAL DONOR RECEIPT', `${autoRcp} | ID: ${m.id}`)}
+                    <table>
+                        <tr><th style="width:30%;">Member Name</th><td><b>${esc(m.name)}</b></td></tr>
+                        <tr><th>Member ID</th><td style="font-family:monospace;font-weight:700;">${esc(m.id)}</td></tr>
+                        <tr><th>Phone / Area</th><td>${esc(m.phone||'—')} | ${esc(m.area||'—')}</td></tr>
+                        <tr><th>Sadqa / Help Winter</th><td>Sadqa: ${fmtPKR(c.sadqa)} | Help Winter: ${fmtPKR(c.helpWinter)}</td></tr>
+                        <tr><th>Zakkat / Fitrana</th><td>Zakkat: ${fmtPKR(c.zakkat)} | Fitrana: ${fmtPKR(c.fitrana)}</td></tr>
+                        <tr><th>Monthly (Aug–Dec 26)</th><td>Aug: ${fmtPKR(c.aug)} | Sep: ${fmtPKR(c.sep)} | Oct: ${fmtPKR(c.oct)} | Nov: ${fmtPKR(c.nov)} | Dec: ${fmtPKR(c.dec)}</td></tr>
+                        <tr><th>Total Contribution (2026)</th><td style="font-size:15px; font-weight:800; color:#059669;">${fmtPKR(contribTotal(c))}</td></tr>
+                    </table>
+                    <div style="margin-top:42px; display:flex; justify-content:space-between; font-size:11px;">
+                        <div style="width:180px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Donor Signature</div>
+                        <div style="width:200px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Authorized Receiver</div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openPrintSingleContribReceipt(receiptNo) {
+            const r = (db.contribReceipts || []).find(x => x.receiptNo === receiptNo);
+            if (!r) return;
+            openPrint(`Receipt — ${r.receiptNo}`, `
+                <div style="border:2px solid #059669; border-radius:8px; padding:20px;">
+                    ${letterhead('OFFICIAL CONTRIBUTION RECEIPT', r.receiptNo)}
+                    <table>
+                        <tr><th style="width:30%;">Receipt Number</th><td style="font-family:monospace;font-weight:800;color:#059669;">${esc(r.receiptNo)}</td></tr>
+                        <tr><th>Donor Name & ID</th><td><b>${esc(r.memberName)}</b> (ID: ${esc(r.memberId)})</td></tr>
+                        <tr><th>Phone / Area</th><td>${esc(r.phone||'—')} | ${esc(r.area||'—')}</td></tr>
+                        <tr><th>Date / Category</th><td>${esc(r.date)} | ${esc(r.category.toUpperCase())}</td></tr>
+                        <tr><th>Payment Mode</th><td>${esc(r.paymentMode)}${r.bankName ? ' — ' + esc(r.bankName) : ''}</td></tr>
+                        <tr><th>Amount Received</th><td style="font-size:16px;font-weight:800;color:#059669;">${fmtPKR(r.amount)}</td></tr>
+                        <tr><th>Remarks</th><td>${esc(r.remarks||'—')}</td></tr>
+                    </table>
+                    <div style="margin-top:42px; display:flex; justify-content:space-between; font-size:11px;">
+                        <div style="width:180px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Donor Signature</div>
+                        <div style="width:200px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Authorized Receiver / Stamp</div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openPrintBeneficiaryForm(id) {
+            const b = db.beneficiaries.find(x => x.id === id);
+            if (!b) return;
+            const apps = Array.isArray(b.approvals) ? b.approvals : [false, false, false];
+            openPrint(`Mustahaq Form — ${b.id}`, `
+                <div style="border:2px solid #0f172a; border-radius:8px; padding:22px;">
+                    ${letterhead('MUSTAHAQEEN / BENEFICIARY REGISTRATION FORM', b.id)}
+                    <div style="font-size:11px; font-weight:800; background:#ecfdf5; color:#065f46; padding:5px 8px; border:1px solid #a7f3d0; margin-bottom:8px;">1. PERSONAL INFORMATION</div>
+                    <table>
+                        <tr><th style="width:25%;">Unique Mustahaq ID</th><td style="font-family:monospace;font-weight:800;">${esc(b.id)}</td><th style="width:20%;">Category</th><td><b>${esc(b.category)}</b></td></tr>
+                        <tr><th>Full Name</th><td><b>${esc(b.name)}</b></td><th>Father / Husband</th><td>${esc(b.fatherHusband||'—')}</td></tr>
+                        <tr><th>CNIC Number</th><td style="font-family:monospace;">${esc(b.cnic||'—')}</td><th>Phone / Mobile</th><td>${esc(b.phone||'—')}</td></tr>
+                    </table>
+
+                    <div style="font-size:11px; font-weight:800; background:#ecfdf5; color:#065f46; padding:5px 8px; border:1px solid #a7f3d0; margin:12px 0 8px;">2. FAMILY & ADDRESS DETAILS</div>
+                    <table>
+                        <tr><th style="width:25%;">Family Details</th><td>${esc(b.familySize||'—')}</td><th style="width:20%;">Income Source</th><td>${esc(b.incomeSource||'—')}</td></tr>
+                        <tr><th>Complete Address</th><td colspan="3">${esc(b.address||b.remarks||'—')}</td></tr>
+                    </table>
+
+                    <div style="font-size:11px; font-weight:800; background:#ecfdf5; color:#065f46; padding:5px 8px; border:1px solid #a7f3d0; margin:12px 0 8px;">3. ACCOUNT & APPROVED AID DETAILS</div>
+                    <table>
+                        <tr><th style="width:25%;">Monthly Aid Amount</th><td style="font-size:13px;font-weight:800;color:#059669;">${fmtPKR(b.monthlyPayment)}</td><th style="width:20%;">EasyPaisa / JazzCash</th><td>${esc(b.easypaisa||'—')}</td></tr>
+                        <tr><th>Bank Name</th><td>${esc(b.bankName||'—')}</td><th>Account Title</th><td>${esc(b.accountTitle||'—')}</td></tr>
+                        <tr><th>Bank Acc / IBAN #</th><td colspan="3" style="font-family:monospace;">${esc(b.accountNo||'—')}</td></tr>
+                        <tr><th>Remarks / Notes</th><td colspan="3">${esc(b.remarks||'—')}</td></tr>
+                    </table>
+
+                    <div style="margin-top:24px; border:1px solid #cbd5e1; border-radius:6px; padding:12px;">
+                        <div style="font-size:10px; font-weight:800; color:#475569; margin-bottom:26px;">VERIFICATION & APPROVAL SIGNATURES (${apps.filter(Boolean).length}/3 Approved)</div>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px; font-size:10px; text-align:center;">
+                            <div style="border-top:1px solid #334155; padding-top:5px;"><b>Approver 1 Signature</b><br><span style="color:#64748b;">(President) ${apps[0]?'✓':''}</span></div>
+                            <div style="border-top:1px solid #334155; padding-top:5px;"><b>Approver 2 Signature</b><br><span style="color:#64748b;">(General Sec.) ${apps[1]?'✓':''}</span></div>
+                            <div style="border-top:1px solid #334155; padding-top:5px;"><b>Approver 3 Signature</b><br><span style="color:#64748b;">(Finance Sec.) ${apps[2]?'✓':''}</span></div>
+                        </div>
+                        <div style="margin-top:34px; display:flex; justify-content:space-between; align-items:flex-end; font-size:10px;">
+                            <div style="width:220px; text-align:center; border-top:1px solid #334155; padding-top:5px;"><b>Prepared By Signature</b><br><span style="color:#64748b;">Name & Date: ${esc(getActiveUser().name)}</span></div>
+                            <div style="width:170px; height:76px; border:2px dashed #64748b; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#64748b; font-weight:800; font-size:10px; text-align:center;">OFFICIAL<br>FOUNDATION STAMP</div>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openPrintMonthlySlip(id, monthKey, monthLabel) {
+            const d = db.disbursements.find(x => x.id === id);
+            if (!d) return;
+            const amt = Number(d[monthKey] || 0);
+            const vNo = nextVoucherNo();
+            saveDB();
+            openPrint(`Monthly Slip — ${d.name} (${monthLabel})`, `
+                <div style="border:2px solid #059669; border-radius:8px; padding:20px;">
+                    ${letterhead(`MONTHLY IMDAD SLIP — ${monthLabel.toUpperCase()}`, `${vNo} | ${d.id}`)}
+                    <table>
+                        <tr><th style="width:30%;">Beneficiary Name</th><td><b>${esc(d.name)}</b></td></tr>
+                        <tr><th>Mustahaq ID / Disb ID</th><td style="font-family:monospace;">${esc(d.benefId||'—')} / ${esc(d.id)}</td></tr>
+                        <tr><th>Month</th><td><b>${esc(monthLabel)}</b></td></tr>
+                        <tr><th>Aid Type</th><td>${esc(d.type)}</td></tr>
+                        <tr><th>Amount Paid</th><td style="font-size:16px;font-weight:800;color:#059669;">${fmtPKR(amt)}</td></tr>
+                        <tr><th>Remarks</th><td>${esc(d.remarks||'—')}</td></tr>
+                    </table>
+                    <div style="margin-top:40px; display:flex; justify-content:space-between; font-size:11px;">
+                        <div style="width:200px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Receiver Sign / Thumbprint</div>
+                        <div style="width:200px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Authorized Officer / Stamp</div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openPrintAidVoucher(id) {
+            const d = db.disbursements.find(x => x.id === id);
+            if (!d) return;
+            const vNo = nextVoucherNo();
+            saveDB();
+            openPrint(`Voucher — ${d.id}`, `
+                <div style="border:2px solid #0f172a; border-radius:8px; padding:20px;">
+                    ${letterhead('AID PAYMENT VOUCHER (IMDAD)', `${vNo} | ${d.id}`)}
+                    <table>
+                        <tr><th style="width:30%;">Beneficiary</th><td><b>${esc(d.name)}</b> (Mustahaq ID: ${esc(d.benefId||'—')})</td></tr>
+                        <tr><th>Aid Type</th><td>${esc(d.type)}</td></tr>
+                        <tr><th>Purpose / Remarks</th><td>${esc(d.remarks||'—')}</td></tr>
+                        <tr><th>Monthly Breakdown</th><td>Aug: ${fmtPKR(d.aug)} | Sep: ${fmtPKR(d.sep)} | Oct: ${fmtPKR(d.oct)} | Nov: ${fmtPKR(d.nov)} | Dec: ${fmtPKR(d.dec)}</td></tr>
+                        <tr><th>Total 2026 Paid</th><td style="font-size:15px; font-weight:800; color:#059669;">${fmtPKR(disbTotal(d))}</td></tr>
+                    </table>
+                    <div style="margin-top:38px; display:grid; grid-template-columns:repeat(3,1fr); gap:18px; font-size:10px; text-align:center;">
+                        <div style="border-top:1px solid #334155; padding-top:5px;">Approver 1 (President)</div>
+                        <div style="border-top:1px solid #334155; padding-top:5px;">Approver 2 (General Sec.)</div>
+                        <div style="border-top:1px solid #334155; padding-top:5px;">Approver 3 (Finance Sec.)</div>
+                    </div>
+                    <div style="margin-top:36px; display:flex; justify-content:space-between; font-size:11px;">
+                        <div style="width:210px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Receiver Signature / Thumbprint</div>
+                        <div style="width:200px; text-align:center; border-top:1px solid #334155; padding-top:5px;">Foundation Stamp</div>
+                    </div>
+                </div>
+            `);
+        }
+        function openPrintLedger() {
+            let running = 0;
+            const rows = db.ledger.map(l => {
+                running += Number(l.credit||0) - Number(l.debit||0);
+                return `<tr><td>${esc(l.date)}</td><td>${esc(l.refNo)}</td><td>${esc(l.description)}</td><td style="text-align:right;">${l.debit?fmtPKR(l.debit):'—'}</td><td style="text-align:right;">${l.credit?fmtPKR(l.credit):'—'}</td><td style="text-align:right;font-weight:700;">${fmtPKR(running)}</td></tr>`;
+            }).join('');
+            openPrint('Bank Ledger Statement', `${letterhead('BANK LEDGER STATEMENT', 'ABSWF-MAIN-2026')}<table><thead><tr><th>Date</th><th>Ref</th><th>Description</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Balance</th></tr></thead><tbody>${rows}</tbody></table>`);
+        }
+        function openPrintFinancialSummary() {
+            const totalC = db.contributions.reduce((s, c) => s + contribTotal(c), 0);
+            const totalD = db.disbursements.reduce((s, d) => s + disbTotal(d), 0);
+            openPrint('Financial Summary 2026', `
+                ${letterhead('FINANCIAL SUMMARY REPORT 2026', 'SUMMARY-2026')}
+                <table>
+                    <tr><th>Active Members / Donors</th><td style="text-align:right;font-weight:700;">${db.members.length}</td></tr>
+                    <tr><th>Total Beneficiaries (Mustahaqeen)</th><td style="text-align:right;font-weight:700;">${db.beneficiaries.length}</td></tr>
+                    <tr><th>Total Contributions (2026)</th><td style="text-align:right;font-weight:800;color:#059669;">${fmtPKR(totalC)}</td></tr>
+                    <tr><th>Total Disbursements (2026)</th><td style="text-align:right;font-weight:800;color:#e11d48;">${fmtPKR(totalD)}</td></tr>
+                    <tr><th>Remaining Balance</th><td style="text-align:right;font-size:15px;font-weight:800;color:#1d4ed8;">${fmtPKR(totalC - totalD)}</td></tr>
+                </table>
+            `);
+        }
+
+        // ==================== FIXED CSV EXPORT (REAL NEWLINES + UTF-8 BOM) ====================
+        function exportCSV(type) {
+            let headers = [], rows = [];
+            if (type === 'members') {
+                headers = ['Member_ID','Name','Phone','Area','Join_Date','Status'];
+                rows = db.members.map(m => [m.id, m.name, m.phone, m.area, m.joinDate||'', m.status||'Active']);
+            } else if (type === 'contributions') {
+                headers = ['Member_ID','Name','Area','Sadqa','Help_Winter','Zakkat','Fitrana','Aug_26','Sep_26','Oct_26','Nov_26','Dec_26','Total'];
+                rows = db.contributions.map(c => [c.memberId, c.name, c.area||'', c.sadqa, c.helpWinter, c.zakkat, c.fitrana, c.aug, c.sep, c.oct, c.nov, c.dec, contribTotal(c)]);
+            } else if (type === 'contrib_receipts') {
+                headers = ['Receipt_No','Date','Member_ID','Name','Phone','Area','Category','Mode','Bank','Amount','Remarks'];
+                rows = (db.contribReceipts || []).map(r => [r.receiptNo, r.date, r.memberId, r.memberName, r.phone, r.area, r.category, r.paymentMode, r.bankName, r.amount, r.remarks]);
+            } else if (type === 'beneficiaries') {
+                headers = ['Mustahaq_ID','Name','Father_Husband','CNIC','Phone','Category','Monthly_Payment','Family_Details','Address','EasyPaisa','Bank_Name','Account_No','Approvals','Remarks'];
+                rows = db.beneficiaries.map(b => [b.id, b.name, b.fatherHusband||'', b.cnic, b.phone, b.category, b.monthlyPayment, b.familySize||'', b.address||'', b.easypaisa||'', b.bankName||'', b.accountNo||'', (b.approvals||[]).filter(Boolean).length+'/3', b.remarks]);
+            } else if (type === 'disbursements') {
+                headers = ['Disb_ID','Mustahaq_ID','Name','Type','Aug_26','Sep_26','Oct_26','Nov_26','Dec_26','Total_2026','Remarks'];
+                rows = db.disbursements.map(d => [d.id, d.benefId||'', d.name, d.type, d.aug, d.sep, d.oct, d.nov, d.dec, disbTotal(d), d.remarks]);
+            } else if (type === 'ledger') {
+                headers = ['Date','Ref_No','Bank_Account','Description','Debit','Credit'];
+                rows = db.ledger.map(l => [l.date, l.refNo, db.banks.find(b=>b.id===l.bankId)?.bankName||'', l.description, l.debit, l.credit]);
+            }
+            const escapeCSV = v => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+            const csvBody = [headers, ...rows].map(r => r.map(escapeCSV).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ABSWF_${type}_2026.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+            showToast(`Exported ${type} CSV properly (UTF-8).`);
+        }
+
+        function backupJSON() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+            a.download = `ABSWF_Backup_${todayStr()}.json`;
+            a.click();
+            showToast('JSON Backup downloaded.');
+        }
+        function restoreJSON(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const p = JSON.parse(e.target.result);
+                    if (p.members && p.contributions && p.beneficiaries) { db = ensureDBSchema(p); saveDB(); showToast('Backup restored!'); }
+                    else showToast('Invalid JSON file.', 'error');
+                } catch { showToast('Could not read JSON.', 'error'); }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== INIT ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshUI();
+            switchTab('dashboard');
+        });
+    </script>
+</body>
+</html>

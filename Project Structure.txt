@@ -1,0 +1,9 @@
+aagosh-backend/
+├── package.json
+├── .env.example
+├── src/
+│   ├── db.js          # SQLite schema + seed from Foundation.xlsx data
+│   ├── auth.js        # JWT auth + RBAC rights middleware
+│   ├── server.js      # REST API endpoints + audit logging
+│   └── seed-data.js   # Initial 48 members, contributions, beneficiaries, disbursements
+└── frontend-patch.js  # Drop-in helper to connect your existing HTML to the API
